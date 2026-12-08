@@ -1,6 +1,8 @@
-"""Enterprise SaaS design system (Linear/Stripe/Vercel inspired) for PlaceTrends."""
+"""VibeFinder-inspired Dark Cinematic Enterprise Design System for PlaceTrends."""
 
 from __future__ import annotations
+
+import html
 
 LUCIDE_ICONS = {
     "logo": '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
@@ -12,27 +14,48 @@ LUCIDE_ICONS = {
     "sparkles": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>',
 }
 
+HERO_AI_SVG = (
+    '<svg viewBox="0 0 360 220" width="100%" height="200" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    '<defs><linearGradient id="g1" x1="0" y1="0" x2="360" y2="220" gradientUnits="userSpaceOnUse">'
+    '<stop offset="0%" stop-color="#7655FF"/><stop offset="55%" stop-color="#35D5E8"/><stop offset="100%" stop-color="#F2B84B"/>'
+    '</linearGradient></defs>'
+    '<rect x="12" y="14" width="336" height="192" rx="18" fill="rgba(17,26,48,0.85)" stroke="rgba(161,123,255,0.35)"/>'
+    '<circle cx="280" cy="64" r="46" fill="rgba(118,85,255,0.16)" stroke="rgba(161,123,255,0.35)" stroke-dasharray="4 4"/>'
+    '<circle cx="280" cy="64" r="24" fill="rgba(53,213,232,0.16)" stroke="#35D5E8"/>'
+    '<rect x="34" y="130" width="36" height="52" rx="6" fill="#7655FF" opacity="0.85"/>'
+    '<rect x="82" y="112" width="36" height="70" rx="6" fill="#A17BFF" opacity="0.85"/>'
+    '<rect x="130" y="92" width="36" height="90" rx="6" fill="#35D5E8" opacity="0.90"/>'
+    '<rect x="178" y="68" width="36" height="114" rx="6" fill="#F2B84B" opacity="0.92"/>'
+    '<path d="M52 116 L100 98 L148 78 L196 52 L280 64" stroke="url(#g1)" stroke-width="3" stroke-linecap="round"/>'
+    '<circle cx="52" cy="116" r="5" fill="#FFFFFF"/><circle cx="100" cy="98" r="5" fill="#FFFFFF"/>'
+    '<circle cx="148" cy="78" r="5" fill="#35D5E8"/><circle cx="196" cy="52" r="6" fill="#F2B84B"/>'
+    '<circle cx="280" cy="64" r="6" fill="#35D5E8"/>'
+    '<text x="34" y="44" fill="#E6E8F0" font-family="Inter,sans-serif" font-size="12" font-weight="700">4-YEAR PLACEMENT TRAJECTORY</text>'
+    '<text x="34" y="62" fill="#A3AAC0" font-family="Inter,sans-serif" font-size="10">2022–23 · 2023–24 · 2024–25 · 2025–26</text>'
+    '</svg>'
+)
+
 
 def get_theme_css(dark_mode: bool) -> str:
     if dark_mode:
-        bg = "radial-gradient(circle at top left, #17203B 0%, #10172A 48%, #090D18 100%)"
-        surface = "rgba(22, 31, 53, 0.88)"
-        surface_solid = "#161F35"
-        border = "rgba(148, 163, 184, 0.22)"
-        text_primary = "#F8FAFC"
-        text_muted = "#94A3B8"
-        shadow = "0 10px 30px rgba(0, 0, 0, 0.35)"
-        chip_bg = "rgba(124, 58, 237, 0.22)"
-        chip_text = "#DDD6FE"
-        chat_ai_bg = "rgba(22, 31, 53, 0.94)"
+        bg = "radial-gradient(circle at 12% 10%, #211747 0%, #111A30 42%, #0B1020 100%)"
+        surface = "rgba(17, 26, 48, 0.86)"
+        surface_solid = "#111A30"
+        border = "rgba(121, 87, 255, 0.25)"
+        text_primary = "#FFFFFF"
+        text_muted = "#A3AAC0"
+        shadow = "0 12px 32px rgba(0, 0, 0, 0.45)"
+        chip_bg = "rgba(121, 87, 255, 0.20)"
+        chip_text = "#E6E8F0"
+        chat_ai_bg = "rgba(23, 22, 47, 0.94)"
     else:
         bg = "linear-gradient(145deg, #F7F8FC 0%, #F3F0FF 52%, #ECFEFF 100%)"
-        surface = "rgba(255, 255, 255, 0.92)"
+        surface = "rgba(255, 255, 255, 0.94)"
         surface_solid = "#FFFFFF"
-        border = "rgba(67, 56, 202, 0.14)"
-        text_primary = "#10172A"
+        border = "rgba(118, 85, 255, 0.16)"
+        text_primary = "#0B1020"
         text_muted = "#475569"
-        shadow = "0 8px 24px rgba(16, 23, 42, 0.05)"
+        shadow = "0 8px 24px rgba(11, 16, 32, 0.06)"
         chip_bg = "#F3F0FF"
         chip_text = "#4338CA"
         chat_ai_bg = "#FFFFFF"
@@ -60,87 +83,31 @@ h1, h2, h3, .jakarta {{
     visibility: hidden;
 }}
 
-header[data-testid="stHeader"] {{
-    height: 0 !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-    background: transparent !important;
-}}
-
-header[data-testid="stHeader"] [data-testid="stAppDeployButton"],
-header[data-testid="stHeader"] [data-testid="stMainMenu"] {{
-    display: none !important;
-}}
-
-header[data-testid="stHeader"] button[data-testid="stExpandSidebarButton"] {{
-    position: fixed !important;
-    top: 0.5rem !important;
-    right: 0.5rem !important;
-    z-index: 1001 !important;
-}}
-
-body:has(header[data-testid="stHeader"] button[data-testid="stExpandSidebarButton"]) .pt-topbar {{
-    padding-right: 3.5rem !important;
-}}
-
 .block-container {{
-    padding: 0 1.5rem 1.5rem !important;
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.5rem !important;
     max-width: 1440px !important;
 }}
 
-.block-container > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:first-child:has(style) {{
-    display: none !important;
+section[data-testid="stSidebar"] {{
+    background: linear-gradient(180deg, #0B1020 0%, #111A30 55%, #211747 100%);
+    border-right: 1px solid rgba(121, 87, 255, 0.20);
 }}
 
-@media (max-width: 1100px) {{
-    .block-container {{
-        padding-left: 1rem !important;
-        padding-right: 1rem !important;
-    }}
-
-    div[data-testid="stHorizontalBlock"] {{
-        flex-wrap: wrap;
-    }}
-
-    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
-        flex: 1 1 calc(50% - 0.5rem) !important;
-        min-width: 0;
-    }}
-
-    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-topbar) > div[data-testid="stColumn"] {{
-        flex: 1 1 calc(25% - 0.75rem) !important;
-    }}
-
-    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-topbar) > div[data-testid="stColumn"]:first-child {{
-        flex-basis: calc(45% - 0.5rem) !important;
-    }}
-
-    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-topbar) > div[data-testid="stColumn"]:nth-child(2) {{
-        flex-basis: calc(55% - 0.5rem) !important;
-    }}
-
-    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-overview-metric) > div[data-testid="stColumn"] {{
-        flex: 1 1 calc(30% - 0.75rem) !important;
-    }}
-
-    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-overview-metric) > div[data-testid="stColumn"]:last-child {{
-        flex-basis: calc(40% - 0.75rem) !important;
-    }}
+section[data-testid="stSidebar"] * {{
+    color: #E6E8F0 !important;
 }}
 
-@media (max-width: 768px) {{
-    .block-container {{
-        padding-right: 0.75rem !important;
-        padding-left: 0.75rem !important;
-    }}
+section[data-testid="stSidebar"] .stRadio > div > label {{
+    border-radius: 10px;
+    padding: 0.42rem 0.65rem;
+    margin-bottom: 0.18rem;
+    transition: background 0.18s ease, transform 0.15s ease;
+}}
 
-    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
-        flex-basis: 100% !important;
-    }}
-
-    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-overview-metric) > div[data-testid="stColumn"] {{
-        flex-basis: 100% !important;
-    }}
+section[data-testid="stSidebar"] .stRadio > div > label:hover {{
+    background: rgba(121, 87, 255, 0.24);
+    transform: translateX(3px);
 }}
 
 .stTabs [data-baseweb="tab-list"] {{
@@ -158,7 +125,7 @@ body:has(header[data-testid="stHeader"] button[data-testid="stExpandSidebarButto
 }}
 
 .stTabs [aria-selected="true"] {{
-    background: linear-gradient(135deg, #4338CA, #7C3AED) !important;
+    background: linear-gradient(135deg, #7655FF, #9B72FF) !important;
     color: #FFFFFF !important;
 }}
 
@@ -166,27 +133,6 @@ div[data-testid="stDataFrame"] {{
     border: 1px solid {border};
     border-radius: 12px;
     overflow: hidden;
-}}
-
-section[data-testid="stSidebar"] {{
-    background: linear-gradient(180deg, #10172A 0%, #17203B 60%, #1E1B4B 100%);
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-}}
-
-section[data-testid="stSidebar"] * {{
-    color: #E2E8F0 !important;
-}}
-
-section[data-testid="stSidebar"] .stRadio > div > label {{
-    border-radius: 10px;
-    padding: 0.42rem 0.65rem;
-    margin-bottom: 0.18rem;
-    transition: background 0.18s ease, transform 0.15s ease;
-}}
-
-section[data-testid="stSidebar"] .stRadio > div > label:hover {{
-    background: rgba(67, 56, 202, 0.30);
-    transform: translateX(3px);
 }}
 
 @keyframes fadeSlideUp {{
@@ -199,31 +145,31 @@ section[data-testid="stSidebar"] .stRadio > div > label:hover {{
     backdrop-filter: blur(12px);
     border: 1px solid {border};
     border-radius: 14px;
-    padding: 0.75rem 1.1rem;
+    padding: 0.55rem 0.95rem;
     box-shadow: {shadow};
-    margin-bottom: 0.85rem;
 }}
 
 .pt-hero {{
-    background: linear-gradient(135deg, #10172A 0%, #4338CA 55%, #7C3AED 100%);
+    background: linear-gradient(135deg, #0B1020 0%, #17162F 48%, #211747 100%);
+    border: 1px solid rgba(121, 87, 255, 0.35);
     color: #FFFFFF;
-    padding: 1.85rem 2.1rem;
-    border-radius: 18px;
-    box-shadow: 0 16px 38px rgba(67, 56, 202, 0.22);
-    margin-bottom: 1.15rem;
-    animation: fadeSlideUp 0.32s ease-out both;
+    padding: 1.5rem 1.75rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 44px rgba(11, 16, 32, 0.55);
+    margin-bottom: 0.95rem;
+    animation: fadeSlideUp 0.30s ease-out both;
 }}
 
 .pt-badge {{
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(6, 182, 212, 0.20);
-    color: #A5F3FC;
-    border: 1px solid rgba(165, 243, 252, 0.35);
+    background: rgba(50, 213, 240, 0.14);
+    color: #32D5F0;
+    border: 1px solid rgba(50, 213, 240, 0.35);
     padding: 4px 12px;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     margin-bottom: 0.65rem;
@@ -231,20 +177,20 @@ section[data-testid="stSidebar"] .stRadio > div > label:hover {{
 
 .pt-kpi {{
     background: {surface};
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
     border: 1px solid {border};
     border-radius: 16px;
-    padding: 1.05rem 1.15rem;
+    padding: 1rem 1.1rem;
     box-shadow: {shadow};
     transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    animation: fadeSlideUp 0.36s ease-out both;
+    animation: fadeSlideUp 0.35s ease-out both;
     height: 100%;
 }}
 
 .pt-kpi:hover {{
     transform: translateY(-3px);
-    box-shadow: 0 14px 28px rgba(67, 56, 202, 0.14);
-    border-color: #7C3AED;
+    box-shadow: 0 14px 30px rgba(121, 87, 255, 0.22);
+    border-color: #9B72FF;
 }}
 
 .pt-kpi-head {{
@@ -265,7 +211,7 @@ section[data-testid="stSidebar"] .stRadio > div > label:hover {{
 }}
 
 .pt-kpi-label {{
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     font-weight: 700;
     color: {text_muted};
     text-transform: uppercase;
@@ -274,7 +220,7 @@ section[data-testid="stSidebar"] .stRadio > div > label:hover {{
 
 .pt-kpi-val {{
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.85rem;
+    font-size: 1.8rem;
     font-weight: 800;
     color: {text_primary};
     margin: 0.15rem 0;
@@ -291,12 +237,12 @@ section[data-testid="stSidebar"] .stRadio > div > label:hover {{
 .pt-kpi-sub {{
     font-size: 0.76rem;
     font-weight: 600;
-    color: #10B981;
+    color: #32D5F0;
 }}
 
 .pt-glass-card {{
     background: {surface};
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
     border: 1px solid {border};
     border-radius: 16px;
     padding: 1.1rem 1.25rem;
@@ -318,7 +264,7 @@ section[data-testid="stSidebar"] .stRadio > div > label:hover {{
 
 .pt-insight {{
     background: {surface_solid};
-    border-left: 4px solid #10B981;
+    border-left: 4px solid #32D5F0;
     border-radius: 10px;
     padding: 0.8rem 1rem;
     margin-bottom: 0.5rem;
@@ -328,12 +274,12 @@ section[data-testid="stSidebar"] .stRadio > div > label:hover {{
 }}
 
 .chat-user {{
-    background: linear-gradient(135deg, #4338CA 0%, #7C3AED 100%);
+    background: linear-gradient(135deg, #7655FF 0%, #9B72FF 100%);
     color: #FFFFFF;
     padding: 0.85rem 1.1rem;
     border-radius: 16px 16px 4px 16px;
     margin: 0.45rem 0;
-    box-shadow: 0 6px 16px rgba(67, 56, 202, 0.22);
+    box-shadow: 0 6px 16px rgba(118, 85, 255, 0.28);
 }}
 
 .chat-ai {{
@@ -349,7 +295,7 @@ section[data-testid="stSidebar"] .stRadio > div > label:hover {{
 """
 
 
-def build_sparkline_svg(values: list[int | float], stroke: str = "#2563EB") -> str:
+def build_sparkline_svg(values: list[int | float], stroke: str = "#32D5F0") -> str:
     """Render a crisp 68x22 inline SVG sparkline from real historical values."""
     if not values or len(values) < 2:
         return ""
@@ -366,9 +312,6 @@ def build_sparkline_svg(values: list[int | float], stroke: str = "#2563EB") -> s
         f'<polyline points="{" ".join(pts)}" stroke="{stroke}" stroke-width="2" '
         f'stroke-linecap="round" stroke-linejoin="round"/></svg>'
     )
-
-
-import html
 
 
 def render_kpi_card(
