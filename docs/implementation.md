@@ -27,9 +27,10 @@ This implementation plan is derived from [problemStatement.md](file:///c:/Users/
   - Load data with Pandas and handle missing values explicitly (never treat missing values as valid placements).
   - Deduplicate records carefully.
   - Standardize academic years (`2022–23`, `2023–24`, `2024–25`, `2025–26`), engineering branches (`CSE`, `IT`, `ECE`, `EEE`, `MECH`), and company names.
-  - Save the cleaned dataset to a processed file (e.g., `data/processed_placements.csv`) as the single source of truth for deterministic calculations.
+  - Save the cleaned dataset to `data/processed/processed_placements.csv` as the single source of truth for deterministic calculations.
 - **Exit Criteria:**
-  - `data/processed_placements.csv` exists, contains zero unstandardized year/branch labels, has documented missing-value handling, and passes basic row-count and schema checks.
+  - `data/processed/processed_placements.csv` exists, has the expected schema, and passes row-count and missing-value checks.
+  - Current checked-in snapshot: 1,561 cleaned records from 1,725 extracted rows across 39 cached PDF pages; all four PDFs completed without extraction errors.
 
 ---
 
@@ -78,6 +79,7 @@ This implementation plan is derived from [problemStatement.md](file:///c:/Users/
   - Implement `src/retrieve.py` with lazy-loaded FastEmbed + ChromaDB `PersistentClient("data/chroma")`.
   - Implement deterministic Pandas calculations for all six analytical dimensions.
   - Enforce explicit no-match / `"Insufficient data"` responses when filters or semantic scores fail to match.
+  - Treat `ALL` as no filter, normalize whitespace/year dash variants, and expose counts after each sequential filter alongside available dataset values.
   - Test 3 placement questions and inspect the top 5 similarity scores.
 - **Exit Criteria:**
   - `src/retrieve.py` returns exact Pandas statistics, top-5 metadata-filtered ChromaDB chunks with similarity scores, and explicit no-match messages when nothing matches, with zero LLM calls.
@@ -138,6 +140,8 @@ This implementation plan is derived from [problemStatement.md](file:///c:/Users/
   - Display KPI cards, interactive charts/tables (Plotly/Streamlit), supporting dataset records, AI-generated insights, and clear warnings for insufficient data.
   - Add a **Follow-up Chat Box** for additional placement questions.
   - Add the required footer: `"PlaceTrends – AI-Powered College Placement Analytics Assistant. Insights are generated exclusively from the supplied college placement dataset."`
+  - Provide Overview, Placement Analytics, Department Analysis, Company Insights, Salary Trends, Placement Records, and Ask PlaceTrends views with a consistent responsive layout.
+  - Show salary and placement-rate metrics as unavailable when the processed records do not supply salary values or an eligible-student denominator.
 - **Exit Criteria:**
   - The Streamlit app runs locally, renders all required UI elements, and updates charts, tables, and AI insights cleanly on user interaction.
 
@@ -147,7 +151,7 @@ This implementation plan is derived from [problemStatement.md](file:///c:/Users/
 
 - **Goal:** Verify accuracy, guardrail enforcement, and edge-case handling across at least 20 test questions.
 - **Tasks:**
-  - Test queries across all 4 academic years (`2022–23` to `2025–26`) and all 5 branches (`CSE`, `IT`, `ECE`, `EEE`, `MECH`).
+  - Test queries across all 4 academic years (`2022–23` to `2025–26`) and department values actually present in the processed dataset.
   - Verify Top 10 recruiters, continuous recruiters, and newly visited companies against manual Pandas checks.
   - Test missing data, invalid branch/company names, prompt-injection strings, and unrelated questions.
   - Verify that every conclusion and number matches `data/processed_placements.csv`.
@@ -160,11 +164,23 @@ This implementation plan is derived from [problemStatement.md](file:///c:/Users/
 
 - **Goal:** Deploy PlaceTrends publicly on Render's free web service within the 512 MB RAM limit.
 - **Tasks:**
-  - Optimize memory usage (lazy-load FastEmbed on first request, use committed `chroma_db/` as-is, avoid unnecessary packages).
+  - Optimize memory usage (lazy-load FastEmbed on first request, use committed `data/chroma/` as-is, avoid unnecessary packages).
   - Configure the Render start command to bind Streamlit to `0.0.0.0` and `$PORT`:
     `streamlit run app.py --server.address 0.0.0.0 --server.port $PORT`
   - Set `GROQ_API_KEY` securely in Render's environment variables dashboard.
-  - Push final code and `chroma_db/` to GitHub and deploy via Render free web service.
+  - Push final code and `data/chroma/` to GitHub and deploy via Render free web service.
   - Smoke-test the live public URL across filters, example prompts, and follow-up chat.
 - **Exit Criteria:**
   - The application is live on a public Render URL, stays within the 512 MB RAM limit, and responds reliably to placement queries.
+
+---
+
+## Phase 10: Enterprise Frontend Upgrade & Placement Intelligence Suite
+
+- **Goal:** Upgrade the Streamlit frontend (`app.py`) into a premium, interactive Placement Intelligence Platform while preserving the existing RAG backend (`src/retrieve.py`, `src/generate.py`, `src/guardrails.py`), `data/chroma/`, and Render 512 MB RAM deployment.
+- **Architecture & Modules:**
+  - **Analytics Engine (`src/analytics.py`):** Deterministic Pandas calculations separating placement records (`1,561`) from unique students (`1,411`), YoY growth (`abs_change`, `pct_change`), department rankings, recruiter consistency scores (`active_years / 4 * 100%`), empty-filter diagnostics, hypothetical What-If simulations, exploratory completed-year linear baseline, data quality metrics (`data/processed/extraction_checkpoint.json`), and Markdown report export.
+  - **Premium Streamlit Frontend (`app.py`):** Deep navy/royal blue/teal SaaS theme (`Manrope` font, animated KPI cards with hover states, unified filter banner, 7 navigation views: `Overview`, `Placement Analytics`, `Department Insights`, `Company Intelligence`, `AI Assistant`, `Innovation Lab`, `Records & Reports`).
+  - **Data Transparency:** Explicitly states when Salary/Package and Placement % denominators are not present in the 4 source PDFs instead of fabricating values.
+- **Exit Criteria:**
+  - All analytics assertions and UI modules pass local verification, zero extra dependencies are added, and updates are pushed to GitHub for `https://placetrends.onrender.com`.
