@@ -60,10 +60,87 @@ h1, h2, h3, .jakarta {{
     visibility: hidden;
 }}
 
+header[data-testid="stHeader"] {{
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+}}
+
+header[data-testid="stHeader"] [data-testid="stAppDeployButton"],
+header[data-testid="stHeader"] [data-testid="stMainMenu"] {{
+    display: none !important;
+}}
+
+header[data-testid="stHeader"] button[data-testid="stExpandSidebarButton"] {{
+    position: fixed !important;
+    top: 0.5rem !important;
+    right: 0.5rem !important;
+    z-index: 1001 !important;
+}}
+
+body:has(header[data-testid="stHeader"] button[data-testid="stExpandSidebarButton"]) .pt-topbar {{
+    padding-right: 3.5rem !important;
+}}
+
 .block-container {{
-    padding-top: 1.35rem !important;
-    padding-bottom: 1.5rem !important;
+    padding: 0 1.5rem 1.5rem !important;
     max-width: 1440px !important;
+}}
+
+.block-container > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:first-child:has(style) {{
+    display: none !important;
+}}
+
+@media (max-width: 1100px) {{
+    .block-container {{
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }}
+
+    div[data-testid="stHorizontalBlock"] {{
+        flex-wrap: wrap;
+    }}
+
+    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
+        flex: 1 1 calc(50% - 0.5rem) !important;
+        min-width: 0;
+    }}
+
+    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-topbar) > div[data-testid="stColumn"] {{
+        flex: 1 1 calc(25% - 0.75rem) !important;
+    }}
+
+    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-topbar) > div[data-testid="stColumn"]:first-child {{
+        flex-basis: calc(45% - 0.5rem) !important;
+    }}
+
+    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-topbar) > div[data-testid="stColumn"]:nth-child(2) {{
+        flex-basis: calc(55% - 0.5rem) !important;
+    }}
+
+    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-overview-metric) > div[data-testid="stColumn"] {{
+        flex: 1 1 calc(30% - 0.75rem) !important;
+    }}
+
+    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-overview-metric) > div[data-testid="stColumn"]:last-child {{
+        flex-basis: calc(40% - 0.75rem) !important;
+    }}
+}}
+
+@media (max-width: 768px) {{
+    .block-container {{
+        padding-right: 0.75rem !important;
+        padding-left: 0.75rem !important;
+    }}
+
+    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
+        flex-basis: 100% !important;
+    }}
+
+    div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"] .pt-overview-metric) > div[data-testid="stColumn"] {{
+        flex-basis: 100% !important;
+    }}
 }}
 
 .stTabs [data-baseweb="tab-list"] {{
@@ -291,6 +368,9 @@ def build_sparkline_svg(values: list[int | float], stroke: str = "#2563EB") -> s
     )
 
 
+import html
+
+
 def render_kpi_card(
     col,
     icon_key: str,
@@ -302,19 +382,15 @@ def render_kpi_card(
 ) -> None:
     icon_svg = LUCIDE_ICONS.get(icon_key, LUCIDE_ICONS["sparkles"])
     spark_html = build_sparkline_svg(spark_values, stroke=accent) if spark_values else ""
-    col.markdown(
-        f"""
-        <div class="pt-kpi">
-            <div class="pt-kpi-head">
-                <span class="pt-kpi-label">{label}</span>
-                <span class="pt-kpi-icon" style="background:{accent};">{icon_svg}</span>
-            </div>
-            <div class="pt-kpi-val">{value}</div>
-            <div class="pt-kpi-foot">
-                <span class="pt-kpi-sub">{sub}</span>
-                {spark_html}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    safe_label = html.escape(str(label))
+    safe_val = html.escape(str(value))
+    safe_sub = html.escape(str(sub))
+    card_html = (
+        f'<div class="pt-kpi">'
+        f'<div class="pt-kpi-head"><span class="pt-kpi-label">{safe_label}</span>'
+        f'<span class="pt-kpi-icon" style="background:{accent};">{icon_svg}</span></div>'
+        f'<div class="pt-kpi-val">{safe_val}</div>'
+        f'<div class="pt-kpi-foot"><span class="pt-kpi-sub">{safe_sub}</span>{spark_html}</div>'
+        f'</div>'
     )
+    col.markdown(card_html, unsafe_allow_html=True)

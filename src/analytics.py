@@ -34,6 +34,7 @@ def apply_filters(
             out["academic_year"].astype(str).str.lower().str.contains(q, na=False)
             | out["branch"].fillna("Unknown").astype(str).str.lower().str.contains(q, na=False)
             | out["company_name"].fillna("Unknown").astype(str).str.lower().str.contains(q, na=False)
+            | out["student_name"].fillna("").astype(str).str.lower().str.contains(q, na=False)
             | out["source_file"].astype(str).str.lower().str.contains(q, na=False)
         )
         out = out[mask]
@@ -346,3 +347,120 @@ def build_markdown_report(
         "*PlaceTrends – Turning Placement Data Into Career Intelligence. Insights are generated exclusively from the supplied college placement dataset.*",
     ])
     return "\n".join(lines)
+
+
+def four_year_overview_metrics(df: pd.DataFrame) -> dict:
+    """Compute the 7 core 4-Year Placement Insights KPIs + stopped recruiters."""
+    kpis = compute_kpis(df, df)
+    yoy = year_over_year_growth(df)
+    completed_yoy = yoy[yoy["academic_year"].isin(COMPLETED_YEARS)]
+    if not completed_yoy.empty:
+        best_row = completed_yoy.sort_values("records", ascending=False).iloc[0]
+        best_year = str(best_row["academic_year"])
+        best_count = int(best_row["records"])
+    elif not yoy.empty:
+        best_row = yoy.sort_values("records", ascending=False).iloc[0]
+        best_year = str(best_row["academic_year"])
+        best_count = int(best_row["records"])
+    else:
+        best_year, best_count = "N/A", 0
+
+    dept_mat = department_four_year_matrix(df)
+    if not dept_mat.empty:
+        top_g = dept_mat.sort_values("completed_change", ascending=False).iloc[0]
+        highest_growth_dept = str(top_g["branch"])
+        highest_growth_diff = int(top_g["completed_change"])
+    else:
+        highest_growth_dept, highest_growth_diff = "N/A", 0
+
+    comp_years = df[df["company_name"].notna()].groupby("company_name")["academic_year"].apply(set)
+    early_set = {"2022–23", "2023–24"}
+    recent_set = {"2024–25", "2025–26"}
+    stopped = sorted([c for c, yrs in comp_years.items() if (yrs & early_set) and not (yrs & recent_set)])
+
+    return {
+        "total_records": kpis["total_records"],
+        "unique_students": kpis["unique_students"],
+        "total_companies": kpis["unique_companies"],
+        "best_completed_year": best_year,
+        "best_completed_count": best_count,
+        "highest_growth_dept": highest_growth_dept,
+        "highest_growth_diff": highest_growth_diff,
+        "continuous_recruiters": kpis["continuous_recruiters"],
+        "new_recruiters_2025_26": kpis["new_recruiters_2025_26"],
+        "stopped_recruiters": stopped,
+    }
+
+
+def department_four_year_matrix(df: pd.DataFrame) -> pd.DataFrame:
+    """Per-department 4-year comparison matrix with best year, companies, and completed-cycle trend."""
+    if df.empty:
+        return pd.DataFrame()
+    work = df.copy()
+    work["branch_label"] = work["branch"].fillna("Unknown")
+    piv = work.groupby(["branch_label", "academic_year"]).size().unstack(fill_value=0)
+    for yr in ALL_YEARS:
+        if yr not in piv.columns:
+            piv[yr] = 0
+    piv = piv[ALL_YEARS]
+
+    rows = []
+    for br in piv.index:
+        sub = work[work["branch_label"] == br]
+        yr_counts = {yr: int(piv.loc[br, yr]) for yr in ALL_YEARS}
+        total_4yr = sum(yr_counts.values())
+        best_yr = max(ALL_YEARS, key=lambda y: yr_counts[y])
+        comp_change = yr_counts["2024–25"] - yr_counts["2022–23"]
+        trend = "Growing" if comp_change > 0 else ("Declining" if comp_change < 0 else "Stable")
+        rows.append(
+            {
+                "branch": br,
+                "2022–23": yr_counts["2022–23"],
+                "2023–24": yr_counts["2023–24"],
+                "2024–25": yr_counts["2024–25"],
+                "2025–26": yr_counts["2025–26"],
+                "total_4yr": total_4yr,
+                "unique_companies": int(sub["company_name"].dropna().nunique()),
+                "best_year": best_yr,
+                "completed_change": comp_change,
+                "trend": trend,
+            }
+        )
+    return pd.DataFrame(rows).sort_values("total_4yr", ascending=False).reset_index(drop=True)
+
+
+def build_html_print_report(
+    kpis: dict,
+    yoy_df: pd.DataFrame,
+    dept_df: pd.DataFrame,
+    comp_df: pd.DataFrame,
+    auto_insights: list[str],
+) -> str:
+    """Generate a clean print-ready HTML report (can be saved as PDF via browser Print)."""
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+    insights_li = "".join(f"<li>{i}</li>" for i in auto_insights)
+    yoy_html = yoy_df.to_html(index=False) if not yoy_df.empty else ""
+    dept_html = dept_df.to_html(index=False) if not dept_df.empty else ""
+    comp_html = comp_df.head(15).to_html(index=False) if not comp_df.empty else ""
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PlaceTrends 4-Year Placement Report</title>
+<style>body{{font-family:Inter,Arial,sans-serif;max-width:960px;margin:32px auto;color:#10172A;line-height:1.5;}}
+h1,h2{{color:#10172A;}} table{{border-collapse:collapse;width:100%;margin:12px 0 24px 0;font-size:13px;}}
+th,td{{border:1px solid #CBD5E1;padding:8px 10px;text-align:left;}} th{{background:#F1F5F9;}}
+.kpi-grid{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;}}
+.kpi{{border:1px solid #CBD5E1;border-radius:8px;padding:12px;background:#F8FAFC;}}</style></head>
+<body>
+<h1>PlaceTrends – 4-Year Placement Intelligence Report</h1>
+<p><strong>Generated:</strong> {ts} | <strong>Source:</strong> Supplied College Placement PDFs (2022–23 to 2025–26; 2025–26 in progress)</p>
+<div class="kpi-grid">
+  <div class="kpi"><strong>Placement Records</strong><br/>{kpis['total_records']}</div>
+  <div class="kpi"><strong>Unique Students</strong><br/>{kpis['unique_students']}</div>
+  <div class="kpi"><strong>Recruiting Companies</strong><br/>{kpis['unique_companies']}</div>
+  <div class="kpi"><strong>Continuous Recruiters</strong><br/>{len(kpis['continuous_recruiters'])}</div>
+</div>
+<h2>Key Analytical Insights</h2><ul>{insights_li}</ul>
+<h2>Year-wise Placement Comparison</h2>{yoy_html}
+<h2>Department-wise Performance</h2>{dept_html}
+<h2>Top 15 Recruiting Companies</h2>{comp_html}
+<p><em>Note: Salary/CTC and total eligible-student denominators are not present in the source PDFs.</em></p>
+</body></html>"""
