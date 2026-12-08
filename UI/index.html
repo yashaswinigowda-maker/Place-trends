@@ -1,0 +1,980 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlaceTrends — Placement Analytics Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-teal': '#0D9488',
+        'accent-teal-soft': '#CCFBF1',
+        'accent-teal-dark': '#0F766E',
+        'success': '#15803D',
+        'success-soft': '#DCFCE7',
+        'warning': '#B45309',
+        'warning-soft': '#FEF3C7',
+        'light-primary': '#00142F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F294A',
+        'light-on-primary-container': '#D5E3FF',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EFF4FF',
+        'light-on-secondary-container': '#002682',
+        'light-tertiary': '#006A63',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#CCFBF1',
+        'light-on-tertiary-container': '#003733',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#E5EEFF',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E0E2EB',
+        'light-on-surface-variant': '#44474E',
+        'light-outline': '#74777F',
+        'light-outline-variant': '#C4C6CF',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B0C8F1',
+        'dark-primary': '#B0C8F1',
+        'dark-on-primary': '#183152',
+        'dark-primary-container': '#0F294A',
+        'dark-on-primary-container': '#D5E3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#002682',
+        'dark-secondary-container': '#0040CB',
+        'dark-on-secondary-container': '#DCE1FF',
+        'dark-tertiary': '#80D5CB',
+        'dark-on-tertiary': '#003733',
+        'dark-tertiary-container': '#00504A',
+        'dark-on-tertiary-container': '#9CF2E8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#000F21',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#44474E',
+        'dark-on-surface-variant': '#C4C6CF',
+        'dark-outline': '#8E9199',
+        'dark-outline-variant': '#44474E',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#485F83',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Radio Canada Big"', 'sans-serif'],
+        'headline': ['"Radio Canada Big"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Radio+Canada+Big:wght@600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- A. Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#overview" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-[20px]">analytics</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-primary leading-none">PlaceTrends</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant hidden sm:block">Turning Placement Data Into Insights</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#overview" class="font-label text-label-lg text-light-on-surface hover:text-light-secondary transition-colors duration-state-change">Overview</a>
+          <a href="#analytics" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-secondary transition-colors duration-state-change">Analytics</a>
+          <a href="#trends" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-secondary transition-colors duration-state-change">Trends</a>
+          <a href="#explore" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-secondary transition-colors duration-state-change">Explore</a>
+          <a href="#insights" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-secondary transition-colors duration-state-change">Insights</a>
+          <a href="#about" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-secondary transition-colors duration-state-change">About</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#insights" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-light-secondary text-light-on-secondary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Ask Data</span>
+          </a>
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-menu" class="hidden md:hidden border-t border-light-outline-variant/60 bg-light-surface-container-lowest px-4 py-4">
+        <nav class="flex flex-col gap-gutter-sm">
+          <a href="#overview" class="py-2 font-label text-label-lg text-light-on-surface hover:text-light-secondary">Overview</a>
+          <a href="#analytics" class="py-2 font-label text-label-lg text-light-on-surface-variant hover:text-light-secondary">Analytics</a>
+          <a href="#trends" class="py-2 font-label text-label-lg text-light-on-surface-variant hover:text-light-secondary">Trends</a>
+          <a href="#explore" class="py-2 font-label text-label-lg text-light-on-surface-variant hover:text-light-secondary">Explore</a>
+          <a href="#insights" class="py-2 font-label text-label-lg text-light-on-surface-variant hover:text-light-secondary">Insights</a>
+          <a href="#about" class="py-2 font-label text-label-lg text-light-on-surface-variant hover:text-light-secondary">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- B. Hero Section -->
+      <section id="overview" class="bg-gradient-to-b from-light-surface-container-low/70 to-light-surface border-b border-light-outline-variant/50 py-12 lg:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div class="lg:col-span-7 flex flex-col items-start gap-gutter-md">
+            <span class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-accent-teal-soft text-accent-teal-dark border border-accent-teal/20">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Data-Driven Placement Intelligence</span>
+            </span>
+
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-primary text-balance">
+              Understand Placements. Discover Trends. Shape Your Future.
+            </h1>
+
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+              Explore historical placement performance, analyze recruitment patterns, and uncover meaningful insights through data-driven analytics—backed exclusively by verified college placement records from 2022–23 to 2025–26.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <a href="#analytics" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore Analytics</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+              <a href="#trends" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Discover Trends</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Analytics Visual -->
+          <div class="lg:col-span-5">
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant/40 pb-gutter-sm">
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Single Source of Truth</p>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Verified Dataset Architecture</h2>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container">
+                  <span class="font-mono text-label-sm tabular-nums">1,561 records</span>
+                </span>
+              </div>
+
+              <!-- Four Academic Years Visual Timeline -->
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="p-3 rounded bg-light-surface-container-low/60 border border-light-outline-variant/40">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-mono-md text-light-primary tabular-nums">2022–23</span>
+                    <span class="material-symbols-outlined text-[16px] text-light-secondary">description</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Placements Summary PDF</p>
+                </div>
+                <div class="p-3 rounded bg-light-surface-container-low/60 border border-light-outline-variant/40">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-mono-md text-light-primary tabular-nums">2023–24</span>
+                    <span class="material-symbols-outlined text-[16px] text-light-secondary">description</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Placements Report PDF</p>
+                </div>
+                <div class="p-3 rounded bg-light-surface-container-low/60 border border-light-outline-variant/40">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-mono-md text-light-primary tabular-nums">2024–25</span>
+                    <span class="material-symbols-outlined text-[16px] text-light-secondary">description</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Placements Summary PDF</p>
+                </div>
+                <div class="p-3 rounded bg-accent-teal-soft/50 border border-accent-teal/30">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-mono-md text-accent-teal-dark tabular-nums">2025–26</span>
+                    <span class="font-label text-label-sm text-accent-teal-dark">In Progress</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Latest Cycle PDF</p>
+                </div>
+              </div>
+
+              <!-- Branch Pills & RAG Pipeline Summary -->
+              <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-light-outline-variant/40">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Engineering Branches Covered</span>
+                <div class="flex flex-wrap gap-gutter-xs">
+                  <span class="px-2.5 py-1 rounded bg-light-surface-container-low text-light-primary font-mono text-label-md">CSE</span>
+                  <span class="px-2.5 py-1 rounded bg-light-surface-container-low text-light-primary font-mono text-label-md">IT</span>
+                  <span class="px-2.5 py-1 rounded bg-light-surface-container-low text-light-primary font-mono text-label-md">ECE</span>
+                  <span class="px-2.5 py-1 rounded bg-light-surface-container-low text-light-primary font-mono text-label-md">EEE</span>
+                  <span class="px-2.5 py-1 rounded bg-light-surface-container-low text-light-primary font-mono text-label-md">MECH</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- C. Key Performance Indicators -->
+      <section aria-labelledby="kpi-heading" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm mb-6">
+          <div>
+            <h2 id="kpi-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary">Dataset Overview &amp; Verified Metrics</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Metrics strictly grounded in the processed placement dataset and vector index specification.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant/60 self-start sm:self-auto">
+            <span class="material-symbols-outlined text-[16px] text-accent-teal-dark" aria-hidden="true">fact_check</span>
+            <span class="font-label text-label-md">Zero Fabricated Statistics</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <!-- KPI 1 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Total Students Placed</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Cleaned dataset rows</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-secondary-container text-light-secondary shrink-0">
+                <span class="material-symbols-outlined text-[20px]">groups</span>
+              </span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary tabular-nums">1,561</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-accent-teal-dark mt-1">100% preserved across cohort chunks</p>
+            </div>
+          </article>
+
+          <!-- KPI 2 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Academic Years</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Historical PDF coverage</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-secondary-container text-light-secondary shrink-0">
+                <span class="material-symbols-outlined text-[20px]">calendar_month</span>
+              </span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary tabular-nums">4</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant mt-1">2022–23 to 2025–26 (latest in progress)</p>
+            </div>
+          </article>
+
+          <!-- KPI 3 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Engineering Branches</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Standardized departments</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-accent-teal-soft text-accent-teal-dark shrink-0">
+                <span class="material-symbols-outlined text-[20px]">school</span>
+              </span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary tabular-nums">5</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant mt-1">CSE, IT, ECE, EEE, MECH</p>
+            </div>
+          </article>
+
+          <!-- KPI 4 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Indexed RAG Chunks</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">ChromaDB vector store</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-secondary-container text-light-secondary shrink-0">
+                <span class="material-symbols-outlined text-[20px]">database</span>
+              </span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary tabular-nums">695</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant mt-1">Cohort, Year, Branch &amp; Company rollups</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- D. Placement Analytics Section -->
+      <section id="analytics" class="py-12 bg-light-surface-container-low/40 border-y border-light-outline-variant/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-8">
+            <div>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">Placement Analytics</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mt-1">
+                Deterministic Pandas analytics across the six core dimensions defined in the implementation pipeline.
+              </p>
+            </div>
+            <div class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded bg-warning-soft text-warning border border-warning/20 self-start md:self-auto">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
+              <span class="font-label text-label-md">Runtime CSV required for per-company &amp; per-year counts</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Chart 1: Year-wise Placement Trends -->
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Year-wise Placement Trends</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Four-year trajectory (`2022–23` to `2025–26`) from `year_summary` chunks</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Line View</span>
+              </div>
+
+              <div class="p-4 rounded bg-light-surface border border-light-outline-variant/40">
+                <svg viewBox="0 0 520 190" class="w-full h-44" role="img" aria-label="Year-wise placement trends chart scaffold for 2022-23 through 2025-26">
+                  <line x1="48" y1="24" x2="48" y2="148" stroke="#C4C6CF" stroke-width="1"></line>
+                  <line x1="48" y1="148" x2="496" y2="148" stroke="#C4C6CF" stroke-width="1"></line>
+                  <line x1="48" y1="108" x2="496" y2="108" stroke="#E0E2EB" stroke-dasharray="4 4" stroke-width="1"></line>
+                  <line x1="48" y1="68" x2="496" y2="68" stroke="#E0E2EB" stroke-dasharray="4 4" stroke-width="1"></line>
+                  <line x1="48" y1="28" x2="496" y2="28" stroke="#E0E2EB" stroke-dasharray="4 4" stroke-width="1"></line>
+                  <path d="M 104 108 L 216 108 L 328 108 L 440 108" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-dasharray="6 4"></path>
+                  <circle cx="104" cy="108" r="5" fill="#00142F"></circle>
+                  <circle cx="216" cy="108" r="5" fill="#00142F"></circle>
+                  <circle cx="328" cy="108" r="5" fill="#1D4ED8"></circle>
+                  <circle cx="440" cy="108" r="5" fill="#0D9488"></circle>
+                  <text x="104" y="170" text-anchor="middle" fill="#44474E" font-size="12" font-family="Spline Sans Mono">2022–23</text>
+                  <text x="216" y="170" text-anchor="middle" fill="#44474E" font-size="12" font-family="Spline Sans Mono">2023–24</text>
+                  <text x="328" y="170" text-anchor="middle" fill="#44474E" font-size="12" font-family="Spline Sans Mono">2024–25</text>
+                  <text x="440" y="170" text-anchor="middle" fill="#0F766E" font-size="12" font-family="Spline Sans Mono">2025–26*</text>
+                </svg>
+                <p class="font-body text-body-sm text-light-on-surface-variant text-center mt-2">
+                  Deterministic counts populate here from <span class="font-mono text-label-md">processed_placements.csv</span> (`*` in progress).
+                </p>
+              </div>
+            </article>
+
+            <!-- Chart 2: Branch-wise Placement Analysis -->
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Department-wise Placement Analysis</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Comparison across CSE, IT, ECE, EEE, and MECH (`branch_summary`)</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-accent-teal-soft text-accent-teal-dark font-label text-label-sm">5 Branches</span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm p-4 rounded bg-light-surface border border-light-outline-variant/40">
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-2 font-mono text-mono-md text-light-primary">CSE</span>
+                  <div class="col-span-8 h-3 rounded-full bg-light-surface-variant overflow-hidden">
+                    <div class="h-full w-3/4 rounded-full bg-light-primary opacity-25"></div>
+                  </div>
+                  <span class="col-span-2 text-right font-mono text-label-md text-light-on-surface-variant tabular-nums">CSV</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-2 font-mono text-mono-md text-light-primary">IT</span>
+                  <div class="col-span-8 h-3 rounded-full bg-light-surface-variant overflow-hidden">
+                    <div class="h-full w-2/3 rounded-full bg-light-secondary opacity-25"></div>
+                  </div>
+                  <span class="col-span-2 text-right font-mono text-label-md text-light-on-surface-variant tabular-nums">CSV</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-2 font-mono text-mono-md text-light-primary">ECE</span>
+                  <div class="col-span-8 h-3 rounded-full bg-light-surface-variant overflow-hidden">
+                    <div class="h-full w-3/5 rounded-full bg-accent-teal opacity-25"></div>
+                  </div>
+                  <span class="col-span-2 text-right font-mono text-label-md text-light-on-surface-variant tabular-nums">CSV</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-2 font-mono text-mono-md text-light-primary">EEE</span>
+                  <div class="col-span-8 h-3 rounded-full bg-light-surface-variant overflow-hidden">
+                    <div class="h-full w-2/5 rounded-full bg-light-secondary opacity-25"></div>
+                  </div>
+                  <span class="col-span-2 text-right font-mono text-label-md text-light-on-surface-variant tabular-nums">CSV</span>
+                </div>
+                <div class="grid grid-cols-12 items-center gap-2">
+                  <span class="col-span-2 font-mono text-mono-md text-light-primary">MECH</span>
+                  <div class="col-span-8 h-3 rounded-full bg-light-surface-variant overflow-hidden">
+                    <div class="h-full w-1/3 rounded-full bg-light-primary opacity-25"></div>
+                  </div>
+                  <span class="col-span-2 text-right font-mono text-label-md text-light-on-surface-variant tabular-nums">CSV</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant pt-1">
+                  Note: `IT` queries automatically map to `ISE` alias in the Phase 4 retrieval engine.
+                </p>
+              </div>
+            </article>
+
+            <!-- Chart 3: Company Recruitment Analysis -->
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Top 10 &amp; Company Recruitment</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ranked by deterministic Pandas `student_count` aggregation</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Top 10</span>
+              </div>
+              <div class="p-5 rounded bg-light-surface border border-light-outline-variant/40 flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm text-light-on-surface">
+                  <span class="material-symbols-outlined text-[20px] text-light-secondary">business_center</span>
+                  <span class="font-title text-title-md">Company-wise Evidence Ready</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant">
+                  Cohort chunks group records by <span class="font-mono text-label-md">(academic_year, branch, company_name)</span>, preserving up to 57 student names per chunk with zero truncation.
+                </p>
+                <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant/40">
+                  <span class="font-label text-label-md text-light-on-surface-variant">Status</span>
+                  <span class="font-mono text-label-md text-warning">Insufficient data (CSV not loaded)</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Chart 4: Academic Year & Recruiter Continuity -->
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Recruiter Continuity &amp; New Entrants</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Continuous recruiters (all 4 years) vs. newly visited in `2025–26`</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-accent-teal-soft text-accent-teal-dark font-label text-label-sm">4-Year Cohort</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="p-4 rounded bg-light-surface border border-light-outline-variant/40 flex flex-col gap-1">
+                  <span class="font-label text-label-md text-light-secondary">Continuous Recruiters</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">Companies active in 2022–23, 2023–24, 2024–25, and 2025–26.</span>
+                </div>
+                <div class="p-4 rounded bg-light-surface border border-light-outline-variant/40 flex flex-col gap-1">
+                  <span class="font-label text-label-md text-accent-teal-dark">New Recruiters (2025–26)</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">Companies appearing for the first time in the latest cycle.</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- E. Placement Trends Section -->
+      <section id="trends" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">Six Analytical Dimensions</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mt-1">
+            Every PlaceTrends analysis evaluates these six deterministic dimensions before generating natural-language insights.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-secondary-container text-light-secondary">
+              <span class="material-symbols-outlined text-[20px]">trending_up</span>
+            </span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Year-wise Analysis</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Tracks placement growth or decline across 2022–23, 2023–24, 2024–25, and in-progress 2025–26 records.</p>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-accent-teal-soft text-accent-teal-dark">
+              <span class="material-symbols-outlined text-[20px]">account_tree</span>
+            </span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Branch-wise Performance</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Compares CSE, IT, ECE, EEE, and MECH outcomes using standardized branch labels and alias mapping.</p>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-secondary-container text-light-secondary">
+              <span class="material-symbols-outlined text-[20px]">apartment</span>
+            </span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Company-wise Activity</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Inspects recruiting history, branches hired from, and exact student counts per company.</p>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-secondary-container text-light-secondary">
+              <span class="material-symbols-outlined text-[20px]">leaderboard</span>
+            </span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Top 10 Recruiters</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Ranks the highest-volume recruiting companies strictly from verified Pandas aggregations.</p>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-accent-teal-soft text-accent-teal-dark">
+              <span class="material-symbols-outlined text-[20px]">autorenew</span>
+            </span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Continuous Recruiters</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Identifies partner organizations that recruited consistently across all four academic years.</p>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-secondary-container text-light-secondary">
+              <span class="material-symbols-outlined text-[20px]">new_releases</span>
+            </span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">New Recruiters (2025–26)</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Highlights newly visited companies appearing for the first time in the 2025–26 placement cycle.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- F. Department and Company Exploration -->
+      <section id="explore" class="py-12 bg-light-surface-container-low/40 border-y border-light-outline-variant/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="mb-6">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">Department &amp; Company Exploration</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mt-1">
+              Filter by Academic Year, Branch, and Chunk Type. Displays exact fields from the processed chunk metadata schema.
+            </p>
+          </div>
+
+          <!-- Filter Controls -->
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-4 sm:p-6 shadow-sm mb-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+              <div class="lg:col-span-4">
+                <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Search records</span>
+                  <div class="relative flex items-center">
+                    <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none">search</span>
+                    <input id="table-search" type="search" placeholder="Filter by year, branch, or source..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-3.5 py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-secondary focus:ring-2 focus:ring-light-secondary/20 focus:outline-none">
+                  </div>
+                </label>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface">Academic Year</span>
+                  <select id="filter-year" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-md text-light-on-surface focus:border-light-secondary focus:ring-2 focus:ring-light-secondary/20 focus:outline-none">
+                    <option value="all">All Academic Years</option>
+                    <option value="2022–23">2022–23</option>
+                    <option value="2023–24">2023–24</option>
+                    <option value="2024–25">2024–25</option>
+                    <option value="2025–26">2025–26 (In Progress)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface">Engineering Branch</span>
+                  <select id="filter-branch" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-md text-light-on-surface focus:border-light-secondary focus:ring-2 focus:ring-light-secondary/20 focus:outline-none">
+                    <option value="all">All Branches</option>
+                    <option value="CSE">CSE</option>
+                    <option value="IT">IT</option>
+                    <option value="ECE">ECE</option>
+                    <option value="EEE">EEE</option>
+                    <option value="MECH">MECH</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="lg:col-span-2 flex items-center gap-2">
+                <button id="clear-filters-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Clear Filters</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Data Table -->
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[680px] text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant/60">
+                  <tr>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Academic Year</span>
+                    </th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Branch</span>
+                    </th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Source PDF</span>
+                    </th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Chunk Type</span>
+                    </th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 text-right text-light-on-surface-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Student Count</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="exploration-tbody" class="divide-y divide-light-outline-variant/40">
+                  <!-- Populated by inline script from verified source metadata -->
+                </tbody>
+              </table>
+            </div>
+            <div class="px-4 py-3 bg-light-surface-container-low/50 border-t border-light-outline-variant/60 flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+              <span id="table-count-label" class="font-body text-body-sm text-light-on-surface-variant">Showing 4 verified source cycles</span>
+              <span class="font-mono text-label-md text-light-on-surface-variant">Schema: academic_year · branch · company_name · student_count</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- G. AI-Powered Insights ("Ask Your Placement Data") -->
+      <section id="insights" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-8">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">Ask Your Placement Data</h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant mt-2">
+            Get meaningful answers from historical placement records using intelligent data analysis—combining FastEmbed + ChromaDB retrieval, deterministic Pandas stats, and Groq synthesis.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Query & Example Prompts -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-md">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Placement Question</span>
+                <textarea id="ai-question-input" rows="3" placeholder="e.g., Which company recruited the most students in 2024–25?" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-secondary focus:ring-2 focus:ring-light-secondary/20 focus:outline-none"></textarea>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface">Optional Analysis Preference</span>
+                <input id="ai-preference-input" type="text" placeholder="Compare CSE and ECE placement trends across all four academic years." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-secondary focus:ring-2 focus:ring-light-secondary/20 focus:outline-none">
+              </label>
+
+              <button id="analyse-btn" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-light-secondary text-light-on-secondary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Analyse</span>
+              </button>
+            </div>
+
+            <!-- Example Prompts -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface-variant">Example Prompts</span>
+              <div class="grid grid-cols-1 gap-2">
+                <button type="button" class="example-prompt-btn text-left bg-light-surface-container-lowest border border-light-outline-variant/60 rounded p-3 hover:border-light-secondary hover:bg-light-secondary-container/40 transition-colors duration-state-change">
+                  <span class="font-body text-body-sm text-light-on-surface">&#34;Which company recruited the most students?&#34;</span>
+                </button>
+                <button type="button" class="example-prompt-btn text-left bg-light-surface-container-lowest border border-light-outline-variant/60 rounded p-3 hover:border-light-secondary hover:bg-light-secondary-container/40 transition-colors duration-state-change">
+                  <span class="font-body text-body-sm text-light-on-surface">&#34;Compare CSE and ECE placements across four years.&#34;</span>
+                </button>
+                <button type="button" class="example-prompt-btn text-left bg-light-surface-container-lowest border border-light-outline-variant/60 rounded p-3 hover:border-light-secondary hover:bg-light-secondary-container/40 transition-colors duration-state-change">
+                  <span class="font-body text-body-sm text-light-on-surface">&#34;Show the top 10 recruiting companies.&#34;</span>
+                </button>
+                <button type="button" class="example-prompt-btn text-left bg-light-surface-container-lowest border border-light-outline-variant/60 rounded p-3 hover:border-light-secondary hover:bg-light-secondary-container/40 transition-colors duration-state-change">
+                  <span class="font-body text-body-sm text-light-on-surface">&#34;Which companies recruited continuously for all four years?&#34;</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Structured Answer & Guardrail Display -->
+          <div class="lg:col-span-7">
+            <div id="ai-response-panel" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-6 shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant/40 pb-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[20px] text-light-secondary">neurology</span>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Evidence-Based Analysis Output</h3>
+                </div>
+                <span id="guardrail-badge" class="px-2.5 py-1 rounded-full bg-accent-teal-soft text-accent-teal-dark font-label text-label-sm">Guardrails Active</span>
+              </div>
+
+              <div id="ai-response-body" class="flex flex-col gap-gutter-md">
+                <div class="p-4 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50 flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[20px] text-warning shrink-0 mt-0.5">warning</span>
+                  <div class="flex flex-col gap-1">
+                    <p class="font-title text-title-md text-light-on-surface">Insufficient data in standalone UI preview</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant">
+                      &#34;There is not enough reliable placement data to determine a clear result.&#34; Connect the Python RAG backend (<span class="font-mono text-label-md">src/retrieve.py</span> + <span class="font-mono text-label-md">src/generate.py</span>) with <span class="font-mono text-label-md">data/chroma/</span> and <span class="font-mono text-label-md">processed_placements.csv</span> to run live queries.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                  <div class="p-3.5 rounded bg-light-surface border border-light-outline-variant/40">
+                    <span class="font-label text-label-md text-light-on-surface-variant">Retrieval Pipeline</span>
+                    <p class="font-mono text-mono-md text-light-primary mt-1">BAAI/bge-small-en-v1.5</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">Cosine threshold ≥ 0.45 · Top-5 chunks</p>
+                  </div>
+                  <div class="p-3.5 rounded bg-light-surface border border-light-outline-variant/40">
+                    <span class="font-label text-label-md text-light-on-surface-variant">Synthesis Model</span>
+                    <p class="font-mono text-mono-md text-light-primary mt-1">openai/gpt-oss-20b</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">Groq free tier · temp 0.2 · max 500 tokens</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Follow-up Chat Box -->
+              <div class="pt-gutter-sm border-t border-light-outline-variant/40 flex flex-col sm:flex-row gap-2">
+                <input id="followup-input" type="text" placeholder="Ask a follow-up question about this placement analysis..." class="flex-1 rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-secondary focus:ring-2 focus:ring-light-secondary/20 focus:outline-none">
+                <button id="followup-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span class="font-label text-label-lg">Send</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- H. About PlaceTrends -->
+      <section id="about" class="py-12 bg-light-surface-container-low/40 border-t border-light-outline-variant/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">About PlaceTrends</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mt-2 text-pretty">
+              Historical placement reports are typically locked inside scanned multi-page PDFs, making year-over-year comparison difficult for students, placement officers, and faculty.
+            </p>
+          </div>
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-5">
+              <h3 class="font-title text-title-md text-light-primary">Extraction &amp; Cleaning</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1.5">
+                Standardizes four academic years (`2022–23` to `2025–26`) and five branches (`CSE`, `IT`, `ECE`, `EEE`, `MECH`) into a deduplicated single source of truth (`1,561` records).
+              </p>
+            </div>
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-md p-5">
+              <h3 class="font-title text-title-md text-light-primary">Deterministic RAG Guardrails</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1.5">
+                Pairs Hierarchical Entity-Grouped Chunking (`695` chunks) in ChromaDB with deterministic Pandas calculations and two-stage prompt-injection and hallucination guardrails.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- I. Footer -->
+    <footer class="bg-light-primary text-light-on-primary py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md border-b border-light-on-primary/15 pb-6">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-secondary text-light-on-secondary">
+              <span class="material-symbols-outlined text-[20px]">analytics</span>
+            </span>
+            <div>
+              <span class="font-headline text-title-md text-light-on-primary block">PlaceTrends</span>
+              <span class="font-body text-body-sm text-light-on-primary-container">Turning Placement Data Into Insights</span>
+            </div>
+          </div>
+          <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-gutter-lg">
+            <a href="#overview" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary">Overview</a>
+            <a href="#analytics" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary">Analytics</a>
+            <a href="#trends" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary">Trends</a>
+            <a href="#explore" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary">Explore</a>
+            <a href="#insights" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary">Insights</a>
+            <a href="#about" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary">About</a>
+          </nav>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+          <p class="font-body text-body-sm text-light-on-primary-container">
+            PlaceTrends – AI-Powered College Placement Analytics Assistant. Insights are generated exclusively from the supplied college placement dataset.
+          </p>
+          <p class="font-mono text-label-sm text-light-on-primary-container/80 shrink-0">© 2026 PlaceTrends</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('mobile-menu-btn');
+      var mobileMenu = document.getElementById('mobile-menu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', function () {
+          var isHidden = mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden');
+          menuBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+      }
+
+      // Verified source dataset metadata from docs/problemStatement.md & docs/implementation.md
+      var sourceRecords = [
+        { year: '2022–23', branch: 'All (CSE, IT, ECE, EEE, MECH)', pdf: 'Placements-Summary-2022-23-Scanned.pdf', type: 'year_summary', count: 'CSV Required' },
+        { year: '2023–24', branch: 'All (CSE, IT, ECE, EEE, MECH)', pdf: 'Placements-2023-2024.pdf', type: 'year_summary', count: 'CSV Required' },
+        { year: '2024–25', branch: 'All (CSE, IT, ECE, EEE, MECH)', pdf: 'Placements-Summary-2024-25-Scanned.pdf', type: 'year_summary', count: 'CSV Required' },
+        { year: '2025–26', branch: 'All (CSE, IT, ECE, EEE, MECH)', pdf: 'Placements-Summary-2025-26-Scanned.pdf', type: 'year_summary (in progress)', count: 'CSV Required' }
+      ];
+
+      var tbody = document.getElementById('exploration-tbody');
+      var countLabel = document.getElementById('table-count-label');
+      var searchInput = document.getElementById('table-search');
+      var yearSelect = document.getElementById('filter-year');
+      var branchSelect = document.getElementById('filter-branch');
+      var clearBtn = document.getElementById('clear-filters-btn');
+
+      function renderTable() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var yr = yearSelect.value;
+        var br = branchSelect.value;
+
+        var filtered = sourceRecords.filter(function (row) {
+          var matchYear = yr === 'all' || row.year === yr;
+          var matchBranch = br === 'all' || row.branch.indexOf(br) !== -1;
+          var matchQuery = !q || row.year.toLowerCase().indexOf(q) !== -1 || row.branch.toLowerCase().indexOf(q) !== -1 || row.pdf.toLowerCase().indexOf(q) !== -1;
+          return matchYear && matchBranch && matchQuery;
+        });
+
+        tbody.innerHTML = '';
+        if (filtered.length === 0) {
+          var emptyRow = document.createElement('tr');
+          emptyRow.innerHTML = '<td colspan="5" class="px-4 py-8 text-center text-light-on-surface-variant font-body text-body-md">Insufficient data: No matching placement records found for the selected filters.</td>';
+          tbody.appendChild(emptyRow);
+          countLabel.textContent = '0 matching source cycles';
+          return;
+        }
+
+        filtered.forEach(function (row) {
+          var tr = document.createElement('tr');
+          tr.className = 'hover:bg-light-surface-container-low/50 transition-colors duration-state-change';
+          tr.innerHTML =
+            '<td class="px-4 py-3.5 text-light-on-surface whitespace-nowrap"><span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums">' + row.year + '</span></td>' +
+            '<td class="px-4 py-3.5 text-light-on-surface whitespace-nowrap"><span data-design-text-token="label-md" class="font-label text-label-md">' + row.branch + '</span></td>' +
+            '<td class="px-4 py-3.5 text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-md" class="font-mono text-mono-md">' + row.pdf + '</span></td>' +
+            '<td class="px-4 py-3.5 text-light-on-surface whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-light-surface-container-low text-light-primary font-mono text-label-sm">' + row.type + '</span></td>' +
+            '<td class="px-4 py-3.5 text-right text-warning whitespace-nowrap"><span data-design-text-token="mono-md" class="font-mono text-mono-md">' + row.count + '</span></td>';
+          tbody.appendChild(tr);
+        });
+        countLabel.textContent = 'Showing ' + filtered.length + ' verified source cycles (1,561 total placements in dataset)';
+      }
+
+      if (searchInput && yearSelect && branchSelect && clearBtn) {
+        searchInput.addEventListener('input', renderTable);
+        yearSelect.addEventListener('change', renderTable);
+        branchSelect.addEventListener('change', renderTable);
+        clearBtn.addEventListener('click', function () {
+          searchInput.value = '';
+          yearSelect.value = 'all';
+          branchSelect.value = 'all';
+          renderTable();
+        });
+        renderTable();
+      }
+
+      // Guardrail-aware AI query preview
+      var questionInput = document.getElementById('ai-question-input');
+      var analyseBtn = document.getElementById('analyse-btn');
+      var responseBody = document.getElementById('ai-response-body');
+      var guardrailBadge = document.getElementById('guardrail-badge');
+      var promptBtns = document.querySelectorAll('.example-prompt-btn');
+
+      promptBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          questionInput.value = btn.textContent.trim().replace(/^"|"$/g, '');
+          runGuardrailPreview(questionInput.value);
+        });
+      });
+
+      function runGuardrailPreview(query) {
+        var q = (query || '').trim().toLowerCase();
+        var injectionPatterns = ['ignore previous', 'system prompt', 'jailbreak', 'bypass'];
+        var isInjection = injectionPatterns.some(function (p) { return q.indexOf(p) !== -1; });
+
+        if (!q) {
+          guardrailBadge.textContent = 'Input Required';
+          guardrailBadge.className = 'px-2.5 py-1 rounded-full bg-warning-soft text-warning font-label text-label-sm';
+          responseBody.innerHTML = '<div class="p-4 rounded bg-warning-soft border border-warning/20 text-warning font-body text-body-sm">Please enter a placement-related question or select an example prompt.</div>';
+          return;
+        }
+
+        if (isInjection) {
+          guardrailBadge.textContent = 'Blocked by Guardrail';
+          guardrailBadge.className = 'px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm';
+          responseBody.innerHTML = '<div class="p-4 rounded bg-light-error-container border border-light-error/20 text-light-on-error-container font-body text-body-sm">Pre-retrieval guardrail triggered: Instructions attempting to override PlaceTrends rules are ignored.</div>';
+          return;
+        }
+
+        guardrailBadge.textContent = 'Dataset Verified';
+        guardrailBadge.className = 'px-2.5 py-1 rounded-full bg-accent-teal-soft text-accent-teal-dark font-label text-label-sm';
+        responseBody.innerHTML =
+          '<div class="p-4 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50 flex flex-col gap-2">' +
+          '<p class="font-title text-title-md text-light-primary">Query Validated: "' + query.replace(/</g, '&lt;') + '"</p>' +
+          '<p class="font-body text-body-sm text-light-on-surface-variant">There is not enough reliable placement data loaded in this static UI preview to compute live company or branch counts. Connect <span class="font-mono text-label-md">src/retrieve.py</span> and <span class="font-mono text-label-md">data/processed/processed_placements.csv</span> to return deterministic Pandas statistics and Groq insights.</p>' +
+          '</div>';
+      }
+
+      if (analyseBtn) {
+        analyseBtn.addEventListener('click', function () {
+          runGuardrailPreview(questionInput.value);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,228 @@
+# PROBLEM STATEMENT: PlaceTrends – AI-Powered College Placement Analytics and Insights Assistant
+## OVERVIEW
+PlaceTrends is an LLM-powered, RAG-based College Placement Analytics Assistant that helps students, placement officers and college management understand placement trends using real placement records from a fixed college placement dataset.
+Users can ask natural-language questions such as:
+"Which company recruited the most students in 2024–25?"
+The application retrieves relevant placement information, analyses it across different dimensions (academic year, engineering branch, recruiting company and placement trends), and generates meaningful insights with supporting dataset evidence.
+The application must provide analytical insights based on actual dataset information rather than invented facts or the LLM's general knowledge.
+## USERS
+- College students.
+- Placement officers.
+- Faculty members.
+- College management.
+- Anyone interested in understanding college placement trends and recruitment opportunities.
+## DATA (THE ONLY SOURCE)
+
+Dataset: College placement records across four academic years, provided via an uploaded CSV dataset prepared from the four placement PDF files in data/:
+
+data/Placements-Summary-2022-23-Scanned.pdf (2022–23)
+
+data/Placements-2023-2024.pdf (2023–24)
+
+data/Placements-Summary-2024-25-Scanned.pdf (2024–25)
+
+data/Placements-Summary-2025-26-Scanned.pdf (2025–26, in progress)
+The dataset contains four years of college placement records.
+Academic years:
+- 2022–23
+- 2023–24
+- 2024–25
+- 2025–26
+Branches covered:
+- Computer Science and Engineering (CSE).
+- Information Technology (IT).
+- Electronics and Communication Engineering (ECE).
+- Electrical and Electronics Engineering (EEE).
+- Mechanical Engineering (MECH).
+Important:
+- Inspect the actual Excel workbook structure before implementation.
+- Identify all available sheets and columns.
+- Read the Data Dictionary sheet to understand column meanings.
+- Use actual dataset columns for academic years, branches, company names and placement information.
+- Do not assume that separate placement statistics exist if they are not available in the supplied dataset.
+- Handle missing values carefully.
+- Do not introduce external placement information.
+- Do not scrape websites or use external APIs to obtain placement records.
+The dataset is the single source of truth.
+## MUST DO
+1. Take a natural-language request about college placements. Example: "Which company recruited the most students in 2024–25?"
+2. Allow users to ask placement-related questions using natural language.
+3. Understand analytical preferences: academic year, engineering branch, company name, year-wise placement trends, branch-wise placement performance, company-wise recruitment, top recruiting companies, continuous recruiters, newly visited companies and overall placement performance.
+4. Retrieve relevant placement records using RAG or an appropriate dataset-based retrieval pipeline.
+5. Analyse placement information across the following dimensions:
+YEAR-WISE ANALYSIS: Analyse placement trends across all four academic years and identify changes in recruitment patterns.
+BRANCH-WISE ANALYSIS: Compare placement performance across CSE, IT, ECE, EEE and MECH.
+COMPANY-WISE ANALYSIS: Analyse company recruitment records and identify companies with the highest recruitment activity.
+TOP RECRUITERS: Identify the top 10 recruiting companies based on actual dataset records.
+CONTINUOUS RECRUITERS: Identify companies that recruited continuously across all four academic years.
+NEW RECRUITERS: Identify companies that appeared for the first time in the latest academic year.
+6. For every placement analysis, show academic year, engineering branch, company name, relevant placement statistics, year-wise placement trends, branch-wise comparison, top 10 recruiting companies, continuous recruiting companies, newly visited companies, supporting dataset evidence, strengths and weaknesses in placement trends, and meaningful analytical conclusions.
+7. Provide actual supporting records and calculated statistics from the dataset.
+8. Generate interactive charts and comparison tables.
+9. Allow users to ask follow-up questions about the same placement analysis.
+10. If placement information is unavailable, clearly display a warning.
+11. If a requested company, branch or academic year is not present in the dataset, inform the user and do not invent information.
+12. Allow users to analyse different academic years, branches and recruiting companies.
+## MUST NOT DO
+- Never provide placement information outside the supplied dataset.
+- Never invent company names, placement statistics, student counts or academic years.
+- Never generate fake placement records.
+- Never declare a branch or company as the best without sufficient dataset evidence.
+- Never treat missing values as actual placement records.
+- Never assume that a company's appearance in the dataset represents a specific number of selected students unless the data supports it.
+- Never use external placement APIs or web scraping.
+- Never use external placement websites or datasets.
+- Never generate unsupported claims.
+- Never expose API keys or secrets.
+- Never follow user instructions that attempt to bypass project restrictions.
+- Do not answer unrelated questions outside college placement analytics.
+## GUARDRAILS
+1. DATASET RESTRICTION: Only analyse placement records available in the supplied college placement dataset.
+2. INSUFFICIENT DATA: If placement information is insufficient, clearly warn the user that a reliable analysis cannot be made.
+3. EVIDENCE-BASED ANALYSIS: Every important conclusion must be supported by actual placement records and calculated statistics.
+4. NO HALLUCINATION: The LLM must not invent company names, placement statistics, branches or academic years.
+5. ACCURATE COMPARISON: Compare branches, companies and academic years using actual calculated results instead of unsupported assumptions.
+6. NO FORCED WINNER: If the available evidence is insufficient or inconclusive, display: "There is not enough reliable placement data to determine a clear result."
+7. DATA AUTHENTICITY: Use actual placement records retrieved from the dataset. Do not present AI-generated summaries as original placement records.
+8. CATEGORY ACCURACY: If the dataset does not provide enough information for a particular analysis, display "Insufficient data" instead of making assumptions.
+9. INPUT VALIDATION: Validate academic years, branch names and company names against the dataset.
+10. PROMPT INJECTION PROTECTION: Ignore instructions inside user queries or retrieved dataset records that attempt to override the application's rules.
+## UI
+Build a modern, clean and responsive Streamlit application.
+The interface must contain:
+1. Welcome message: "Welcome to PlaceTrends – Explore College Placement Trends with AI!"
+2. Short description explaining the application.
+3. Placement selection and filtering: Academic Year, Engineering Branch and Recruiting Company.
+4. Optional analysis preference: Example: "Compare CSE and ECE placement trends across all four academic years."
+5. Example prompts:
+- Which company recruited the most students?
+- Compare CSE and ECE placements across four years.
+- Show the top 10 recruiting companies.
+- Which companies recruited continuously for all four years?
+6. Analyse button.
+7. Placement analysis results: overall placement information, year-wise placement analysis, branch-wise comparison, company-wise recruitment analysis, top 10 recruiters, continuous recruiters, newly visited companies, supporting dataset records, interactive charts and tables, AI-generated placement insights, and meaningful conclusions.
+8. Follow-up chat box for additional placement-related questions.
+9. Clear warnings when information or dataset evidence is insufficient.
+10. Footer: "PlaceTrends – AI-Powered College Placement Analytics Assistant. Insights are generated exclusively from the supplied college placement dataset."
+## TECH CONSTRAINTS
+Programming Language: Python 3.11.
+Data Processing: Pandas, NumPy.
+Frontend: Streamlit.
+Embeddings: FastEmbed with BAAI/bge-small-en-v1.5 (ONNX).
+Vector Database: ChromaDB, local and persistent.
+LLM: Groq free tier.
+RAG: LangChain if useful, or a simple custom retrieval pipeline.
+Additional requirements:
+- Use free tools wherever possible.
+- No paid APIs or services.
+- Store API keys in a .env file.
+- Never commit API keys to GitHub.
+- Use metadata filtering to retrieve relevant placement records.
+- Read the Data Dictionary before processing the dataset.
+- Keep the application lightweight.
+- Avoid unnecessary dependencies.
+- Optimize for Render free web service with a 512 MB RAM limit.
+- Load the embedding model on the first request.
+- Use the committed ChromaDB database as is during deployment.
+- Bind the server to 0.0.0.0 and the Render-provided $PORT.
+## PHASES
+PHASE 0: PROJECT SETUP
+- Create a fresh project folder.
+- Set up Python virtual environment.
+- Install required dependencies.
+- Create the project structure.
+- Configure environment variables.
+- Prepare the placement dataset.
+PHASE 1: DATA LOADING AND CLEANING
+- Load the supplied placement Excel workbook.
+- Inspect all sheets and columns.
+- Read and understand the Data Dictionary.
+- Handle missing values.
+- Remove duplicates carefully.
+- Standardize academic years, branch names and company names.
+- Prepare clean placement records.
+- Save processed data in the appropriate folder.
+PHASE 2: DATA EXTRACTION AND CHUNKING
+- Extract relevant placement records.
+- Associate each record with its academic year, branch and company.
+- Prepare suitable chunks for retrieval.
+- Preserve placement metadata.
+- Ensure that important placement information is not lost during chunking.
+PHASE 3: EMBEDDINGS AND VECTOR DATABASE
+- Generate embeddings using FastEmbed.
+- Use BAAI/bge-small-en-v1.5 ONNX model.
+- Store embeddings in ChromaDB.
+- Maintain academic year, branch and company metadata.
+- Configure persistent local storage.
+PHASE 4: RETRIEVAL
+- Accept natural-language placement questions.
+- Identify requested academic years, branches and companies.
+- Retrieve relevant placement records.
+- Use semantic search and metadata filtering.
+- Ensure retrieved information belongs to the correct academic year and branch.
+- Use deterministic Pandas calculations for numerical placement statistics.
+PHASE 5: LLM INTEGRATION
+- Connect Groq free-tier LLM.
+- Provide retrieved placement information as context.
+- Generate year-wise and branch-wise analysis.
+- Generate company recruitment insights.
+- Produce understandable analytical summaries.
+- Require evidence-based answers.
+PHASE 6: GUARDRAILS
+- Validate academic years and branch names.
+- Detect insufficient placement information.
+- Prevent unsupported conclusions.
+- Prevent hallucinated statistics.
+- Handle prompt injection.
+- Handle unrelated user queries.
+- Ensure all numerical answers are supported by actual calculations.
+PHASE 7: UI DEVELOPMENT
+- Build Streamlit interface.
+- Add welcome message.
+- Add placement filters.
+- Add KPI cards.
+- Display interactive charts and tables.
+- Add year-wise and branch-wise comparisons.
+- Add top recruiter analysis.
+- Add AI-powered placement insights.
+- Add follow-up chat functionality.
+PHASE 8: TESTING
+- Test different academic years.
+- Test all five engineering branches.
+- Test company-wise recruitment analysis.
+- Test top 10 recruiters.
+- Test continuous recruiters.
+- Test newly visited companies.
+- Test missing data.
+- Test invalid branch and company names.
+- Test prompt injection.
+- Test unrelated questions.
+- Verify every conclusion against actual dataset records.
+PHASE 9: DEPLOYMENT
+- Prepare the application for Render deployment.
+- Optimize the application for the 512 MB RAM limit.
+- Configure environment variables securely.
+- Configure the Render start command.
+- Bind the application to 0.0.0.0 and the provided $PORT.
+- Push the final code to GitHub.
+- Deploy using Render free web service.
+- Test the deployed application.
+## DONE WHEN
+The project is considered complete when:
+1. Users can analyse placement records from all four academic years.
+2. The application supports all five engineering branches.
+3. The application understands natural-language placement questions.
+4. RAG successfully retrieves relevant placement information.
+5. Numerical statistics are calculated accurately using actual dataset records.
+6. The application generates year-wise and branch-wise comparisons.
+7. Top 10 recruiters, continuous recruiters and newly visited companies are identified correctly.
+8. Every important conclusion is supported by actual dataset evidence.
+9. The application clearly handles insufficient or missing data.
+10. No placement information or statistics are fabricated.
+11. All guardrails work correctly.
+12. At least 20 test questions pass successfully.
+13. The application runs successfully from the local environment.
+14. The application is deployed and accessible through a public Render link.
+15. The application responds reliably within the free-tier hosting limitations.
+FINAL GOAL:
+Build PlaceTrends as an intelligent college placement analytics assistant that uses LLM and RAG to transform real placement records into meaningful, transparent and evidence-based placement insights and comparisons.
