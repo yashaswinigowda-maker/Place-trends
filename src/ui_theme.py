@@ -74,18 +74,25 @@ h1, h2, h3, .jakarta {{
     letter-spacing: -0.02em;
 }}
 
-.stApp {{
+html, body, .stApp {{
     background: {bg};
     color: {text_primary};
+    overflow-x: hidden;
+    overflow-y: auto;
 }}
 
 #MainMenu, footer {{
     visibility: hidden;
 }}
 
+header[data-testid="stHeader"] {{
+    background: transparent !important;
+    height: 2.75rem !important;
+}}
+
 .block-container {{
-    padding-top: 1.25rem !important;
-    padding-bottom: 1.5rem !important;
+    padding-top: 3.1rem !important;
+    padding-bottom: 2rem !important;
     max-width: 1440px !important;
 }}
 
@@ -132,7 +139,17 @@ section[data-testid="stSidebar"] .stRadio > div > label:hover {{
 div[data-testid="stDataFrame"] {{
     border: 1px solid {border};
     border-radius: 12px;
-    overflow: hidden;
+    overflow: auto;
+}}
+
+@media (max-width: 1024px) {{
+    .block-container {{
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }}
+    .pt-kpi-val {{
+        font-size: 1.45rem !important;
+    }}
 }}
 
 @keyframes fadeSlideUp {{
@@ -184,7 +201,10 @@ div[data-testid="stDataFrame"] {{
     box-shadow: {shadow};
     transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     animation: fadeSlideUp 0.35s ease-out both;
-    height: 100%;
+    min-height: 132px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }}
 
 .pt-kpi:hover {{

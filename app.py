@@ -139,7 +139,7 @@ def _plot(fig: go.Figure, dark_mode: bool, height: int = 320) -> None:
 
 
 def render_topbar(df: pd.DataFrame, nav: str) -> bool:
-    c1, c2, c3, c4, c5, c6 = st.columns([2.2, 2.0, 1.2, 0.85, 0.95, 0.85])
+    c1, c2, c3, c4, c5, c6 = st.columns([2.4, 2.0, 1.25, 0.75, 1.0, 0.75], gap="small")
     with c1:
         st.markdown(
             f'<div class="pt-topbar">'
@@ -215,6 +215,7 @@ def render_overview(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict
         )
         yr_cols[idx].button(f"Inspect {yr}", key=f"open_yr_{yr}", use_container_width=True, on_click=_open_year_insights, args=(yr,))
 
+    st.write("")
     # 3. Core KPI Cards with Sparklines
     yoy = year_over_year_growth(filtered_df)
     rec_spark = yoy["records"].tolist() if len(yoy) >= 2 else None
