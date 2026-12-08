@@ -52,6 +52,17 @@ NAV_SECTIONS = [
     "Records & Reports",
 ]
 
+NAV_MENU_LABELS = {
+    "Overview": "⊞  Overview",
+    "4-Year Insights": "📊  4-Year Insights",
+    "Year-wise Analytics": "📈  Year-wise Analytics",
+    "Department Intelligence": "🎓  Department Intelligence",
+    "Company Intelligence": "🏢  Company Intelligence",
+    "Placement Trends": "⚡  Placement Trends",
+    "AI Placement Analyst": "🧠  AI Placement Analyst",
+    "Records & Reports": "📁  Records & Reports",
+}
+
 EXAMPLE_PROMPTS = [
     "Compare placements across all four years.",
     "Which year recorded the highest placements?",
@@ -597,14 +608,26 @@ def main() -> None:
 
     with st.sidebar:
         st.markdown(
-            f'<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">'
-            f'<span style="display:inline-flex;padding:7px;border-radius:10px;background:linear-gradient(135deg,#7655FF,#35D5E8);">{LUCIDE_ICONS["logo"]}</span>'
-            f'<div><div style="font-family:\'Plus Jakarta Sans\',sans-serif;font-size:1.25rem;font-weight:800;">PlaceTrends</div>'
-            f'<div style="font-size:0.72rem;opacity:0.75;">4-Year Enterprise Intelligence</div></div></div>',
+            f'<div style="display:flex;align-items:center;gap:12px;padding:4px 2px 10px 2px;">'
+            f'<span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#7957FF,#32D5F0);color:#FFFFFF;">{LUCIDE_ICONS["logo"]}</span>'
+            f'<div><div style="font-family:\'Plus Jakarta Sans\',sans-serif;font-size:1.22rem;font-weight:800;color:#FFFFFF;line-height:1.15;">PlaceTrends</div>'
+            f'<div style="font-size:0.72rem;color:#A3AAC0;font-weight:500;">4-Year Enterprise Intelligence</div></div></div>',
             unsafe_allow_html=True,
         )
-        nav = st.radio("Navigation", NAV_SECTIONS, key="nav_section", label_visibility="collapsed")
-        st.divider()
+        st.markdown('<div style="height:1px;background:rgba(121,87,255,0.25);margin:4px 0 10px 0;"></div>', unsafe_allow_html=True)
+
+        nav = st.session_state["nav_section"]
+        for idx, sec in enumerate(NAV_SECTIONS):
+            st.button(
+                NAV_MENU_LABELS[sec],
+                key=f"side_nav_{idx}",
+                type="primary" if nav == sec else "secondary",
+                use_container_width=True,
+                on_click=_navigate_to,
+                args=(sec,),
+            )
+
+        st.markdown('<div style="height:1px;background:rgba(121,87,255,0.22);margin:12px 0;"></div>', unsafe_allow_html=True)
 
         sel_years = st.session_state["f_years"]
         sel_branches = st.session_state["f_branches"]
@@ -613,19 +636,25 @@ def main() -> None:
         if st.session_state["f_search"].strip():
             active_cnt += 1
 
-        st.markdown(f"### Global Filters ({active_cnt} active)")
+        st.markdown(
+            f'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">'
+            f'<span style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#E6E8F0;">Global Filters</span>'
+            f'<span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(121,87,255,0.28);color:#32D5F0;">{active_cnt} active</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
         years_opts = ["ALL"] + sorted(df["academic_year"].dropna().unique().tolist())
         branch_opts = ["ALL"] + sorted(df["branch"].fillna("Unknown").unique().tolist())
         comp_opts = ["ALL"] + sorted(df["company_name"].fillna("Unknown").unique().tolist())
 
-        st.button("Reset All Filters", use_container_width=True, key="clear_filters_btn", on_click=_clear_filters)
         sel_years = st.multiselect("Academic Year", years_opts, key="f_years")
         sel_branches = st.multiselect("Department / Branch", branch_opts, key="f_branches")
         sel_companies = st.multiselect("Recruiting Company", comp_opts, key="f_companies")
+        st.button("Reset All Filters", use_container_width=True, key="clear_filters_btn", on_click=_clear_filters)
 
-        st.divider()
-        st.markdown("**Placement Officer** · MIT Mysore")
-        st.caption("PlaceTrends v4.0 · Render Free-Tier Ready")
+        st.markdown('<div style="height:1px;background:rgba(121,87,255,0.22);margin:12px 0;"></div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:0.80rem;font-weight:700;color:#FFFFFF;">Placement Officer · MIT Mysore</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:0.72rem;color:#A3AAC0;">PlaceTrends v4.1 · Render Free-Tier Ready</div>', unsafe_allow_html=True)
 
     dark_mode = render_topbar(df, nav)
     if dark_mode != st.session_state.get("_applied_dark", dark_mode):

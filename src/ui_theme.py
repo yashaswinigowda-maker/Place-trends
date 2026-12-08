@@ -97,24 +97,87 @@ header[data-testid="stHeader"] {{
 }}
 
 section[data-testid="stSidebar"] {{
-    background: linear-gradient(180deg, #0B1020 0%, #111A30 55%, #211747 100%);
-    border-right: 1px solid rgba(121, 87, 255, 0.20);
+    background: linear-gradient(180deg, #10172B 0%, #141B38 60%, #1B1842 100%);
+    border-right: 1px solid rgba(121, 87, 255, 0.24);
 }}
 
-section[data-testid="stSidebar"] * {{
-    color: #E6E8F0 !important;
+section[data-testid="stSidebar"] > div:first-child {{
+    overflow-y: auto;
+    padding-top: 1rem;
 }}
 
-section[data-testid="stSidebar"] .stRadio > div > label {{
-    border-radius: 10px;
-    padding: 0.42rem 0.65rem;
-    margin-bottom: 0.18rem;
-    transition: background 0.18s ease, transform 0.15s ease;
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] h3 {{
+    color: #E6E8F0;
 }}
 
-section[data-testid="stSidebar"] .stRadio > div > label:hover {{
-    background: rgba(121, 87, 255, 0.24);
+section[data-testid="stSidebar"] div[data-testid="stButton"] > button {{
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    border-radius: 10px !important;
+    padding: 0 0.85rem !important;
+    font-size: 0.86rem !important;
+    font-weight: 600 !important;
+    transition: all 0.18s ease !important;
+    margin-bottom: 2px !important;
+}}
+
+section[data-testid="stSidebar"] div[data-testid="stButton"] > button[kind="secondary"] {{
+    background: transparent !important;
+    color: #A3AAC0 !important;
+    border: 1px solid transparent !important;
+}}
+
+section[data-testid="stSidebar"] div[data-testid="stButton"] > button[kind="secondary"]:hover {{
+    background: rgba(121, 87, 255, 0.16) !important;
+    color: #FFFFFF !important;
     transform: translateX(3px);
+}}
+
+section[data-testid="stSidebar"] div[data-testid="stButton"] > button[kind="primary"] {{
+    background: linear-gradient(135deg, #7957FF 0%, #9B72FF 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(50, 213, 240, 0.45) !important;
+    box-shadow: 0 6px 18px rgba(121, 87, 255, 0.35), inset 3px 0 0 #32D5F0 !important;
+}}
+
+section[data-testid="stSidebar"] .st-key-clear_filters_btn button {{
+    justify-content: center !important;
+    background: rgba(50, 213, 240, 0.12) !important;
+    border: 1px solid rgba(50, 213, 240, 0.40) !important;
+    color: #32D5F0 !important;
+    font-weight: 700 !important;
+}}
+
+section[data-testid="stSidebar"] .st-key-clear_filters_btn button:hover {{
+    background: rgba(50, 213, 240, 0.22) !important;
+    transform: none !important;
+}}
+
+section[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
+    background: #171F3D !important;
+    border: 1px solid rgba(121, 87, 255, 0.32) !important;
+    border-radius: 10px !important;
+    min-height: 40px !important;
+    color: #FFFFFF !important;
+}}
+
+section[data-testid="stSidebar"] div[data-baseweb="select"] > div:hover,
+section[data-testid="stSidebar"] div[data-baseweb="select"] > div:focus-within {{
+    border-color: #7957FF !important;
+    box-shadow: 0 0 0 2px rgba(121, 87, 255, 0.24) !important;
+}}
+
+section[data-testid="stSidebar"] span[data-baseweb="tag"] {{
+    background: rgba(121, 87, 255, 0.30) !important;
+    border: 1px solid rgba(155, 114, 255, 0.50) !important;
+    border-radius: 999px !important;
+    color: #FFFFFF !important;
 }}
 
 .stTabs [data-baseweb="tab-list"] {{
