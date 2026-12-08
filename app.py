@@ -90,6 +90,7 @@ def _clear_filters() -> None:
     st.session_state["f_branches"] = ["ALL"]
     st.session_state["f_companies"] = ["ALL"]
     st.session_state["f_search"] = ""
+    st.session_state["top_year_pick"] = "ALL"
     st.toast("All filters reset to ALL.", icon="🧹")
 
 
@@ -109,19 +110,27 @@ def _clear_chat() -> None:
     st.toast("Conversation cleared.", icon="🗑️")
 
 
-def _style_fig(fig: go.Figure, dark_mode: bool) -> go.Figure:
+def _style_fig(fig: go.Figure, dark_mode: bool, height: int = 330) -> go.Figure:
     template = "plotly_dark" if dark_mode else "plotly_white"
     text_color = "#F8FAFC" if dark_mode else "#10172A"
+    grid_color = "rgba(148, 163, 184, 0.14)"
     fig.update_layout(
         template=template,
+        height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Inter, sans-serif", color=text_color),
+        font=dict(family="Inter, sans-serif", color=text_color, size=12),
         title_font=dict(family="Plus Jakarta Sans, sans-serif", size=15, color=text_color),
-        margin=dict(l=14, r=14, t=46, b=14),
+        margin=dict(l=12, r=12, t=42, b=12),
         hovermode="x unified",
+        xaxis=dict(gridcolor=grid_color, zeroline=False),
+        yaxis=dict(gridcolor=grid_color, zeroline=False),
     )
     return fig
+
+
+def _plot(fig: go.Figure, dark_mode: bool, height: int = 330) -> None:
+    st.plotly_chart(_style_fig(fig, dark_mode, height=height), use_container_width=True, config={"displayModeBar": False})
 
 
 def render_topbar(df: pd.DataFrame, nav: str) -> bool:
@@ -163,44 +172,38 @@ def render_topbar(df: pd.DataFrame, nav: str) -> bool:
 def render_overview(filtered_df: pd.DataFrame, kpis: dict, dark_mode: bool) -> None:
     st.markdown(
         """
-        <div class="pt-hero">
+        <div class="pt-hero" style="padding:1.25rem 1.65rem;margin-bottom:0.85rem;">
             <div class="pt-badge">LIVE VERIFIED DATASET · 2022–23 TO 2025–26</div>
-            <h1 style="font-size:2.05rem;font-weight:800;margin:0 0 0.4rem 0;color:#FFFFFF;">
+            <h1 style="font-size:1.75rem;font-weight:800;margin:0 0 0.3rem 0;color:#FFFFFF;">
                 Placement Intelligence at a Glance
             </h1>
-            <p style="font-size:0.98rem;color:#E0E7FF;max-width:760px;margin:0;">
-                Transforming institutional placement data into actionable career insights.
-                Every KPI, trendline, and AI answer is computed directly from verified PDF placement records.
+            <p style="font-size:0.92rem;color:#E0E7FF;max-width:760px;margin:0;">
+                Transforming institutional placement data into actionable career insights from verified PDF records.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    b1, b2, _ = st.columns([1.3, 1.3, 4])
+    b1, b2, b3 = st.columns([1.25, 1.35, 3.6])
     b1.button("Explore Analytics →", type="primary", use_container_width=True, key="ov_analytics", on_click=_navigate_to, args=("Placement Analytics",))
     b2.button("Ask AI Assistant ✨", use_container_width=True, key="ov_ai", on_click=_navigate_to, args=("AI Placement Assistant",))
+    b3.markdown(
+        '<div style="padding-top:0.45rem;font-size:0.80rem;opacity:0.78;">'
+        '<strong>Package Metrics:</strong> Highest &amp; Average Package: <code>N/A</code> (CTC not present in source PDFs)'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
     yoy = year_over_year_growth(filtered_df)
     rec_spark = yoy["records"].tolist() if len(yoy) >= 2 else None
     comp_spark = yoy["unique_companies"].tolist() if len(yoy) >= 2 else None
 
-    st.markdown("#### Key Performance Indicators")
-    r1 = st.columns(3)
-    render_kpi_card(r1[0], "records", "#2563EB", "Total Placement Records", f"{kpis['total_records']:,}", f"{kpis['unique_students']:,} unique students", rec_spark)
+    r1 = st.columns(4)
+    render_kpi_card(r1[0], "records", "#2563EB", "Placement Records", f"{kpis['total_records']:,}", f"{kpis['unique_students']:,} unique students", rec_spark)
     render_kpi_card(r1[1], "building", "#7C3AED", "Recruiting Companies", f"{kpis['unique_companies']:,}", f"{len(kpis['continuous_recruiters'])} continuous (4/4 yrs)", comp_spark)
-    render_kpi_card(r1[2], "layers", "#10B981", "Departments Covered", kpis["branches_count"], f"{len(kpis['new_recruiters_2025_26'])} new recruiters (2025–26)")
-
-    st.write("")
-    r2 = st.columns(3)
-    render_kpi_card(r2[0], "calendar", "#06B6D4", "Academic Years", kpis["academic_years_count"], "2025–26 cycle in progress")
-    render_kpi_card(r2[1], "award", "#64748B", "Highest Package", "N/A", "CTC not in source PDFs")
-    render_kpi_card(r2[2], "sparkles", "#64748B", "Average Package", "N/A", "CTC not in source PDFs")
-
-    st.write("")
-    st.markdown("#### Automatic Institutional Insights")
-    for ins in generate_auto_insights(filtered_df):
-        st.markdown(f'<div class="pt-insight">✓ {ins}</div>', unsafe_allow_html=True)
+    render_kpi_card(r1[2], "layers", "#10B981", "Departments Covered", kpis["branches_count"], f"{len(kpis['new_recruiters_2025_26'])} new in 2025–26")
+    render_kpi_card(r1[3], "calendar", "#06B6D4", "Academic Years", kpis["academic_years_count"], "2025–26 cycle in progress")
 
     dept = department_analytics(filtered_df)
     comp = company_intelligence(filtered_df)
@@ -217,7 +220,7 @@ def render_overview(filtered_df: pd.DataFrame, kpis: dict, dark_mode: bool) -> N
                 title="Year-wise Placement Performance (2025–26 In Progress)",
             )
             fig.update_traces(textposition="top center")
-            st.plotly_chart(_style_fig(fig, dark_mode), use_container_width=True)
+            _plot(fig, dark_mode, height=310)
     with c2:
         if not dept.empty:
             fig_d = px.bar(
@@ -230,7 +233,13 @@ def render_overview(filtered_df: pd.DataFrame, kpis: dict, dark_mode: bool) -> N
                 title="Department-wise Comparison (Top 8)",
             )
             fig_d.update_layout(yaxis={"categoryorder": "total ascending"}, coloraxis_showscale=False)
-            st.plotly_chart(_style_fig(fig_d, dark_mode), use_container_width=True)
+            _plot(fig_d, dark_mode, height=310)
+
+    st.markdown("#### Automatic Institutional Insights")
+    insights = generate_auto_insights(filtered_df)
+    i_cols = st.columns(2)
+    for idx, ins in enumerate(insights):
+        i_cols[idx % 2].markdown(f'<div class="pt-insight">✓ {ins}</div>', unsafe_allow_html=True)
 
     c3, c4 = st.columns(2)
     with c3:
@@ -245,7 +254,7 @@ def render_overview(filtered_df: pd.DataFrame, kpis: dict, dark_mode: bool) -> N
                 title="Top 10 Recruiting Companies",
             )
             fig_t.update_layout(yaxis={"categoryorder": "total ascending"})
-            st.plotly_chart(_style_fig(fig_t, dark_mode), use_container_width=True)
+            _plot(fig_t, dark_mode, height=320)
     with c4:
         if not comp.empty:
             tier_counts = comp["recruiter_tier"].value_counts().reset_index()
@@ -258,7 +267,7 @@ def render_overview(filtered_df: pd.DataFrame, kpis: dict, dark_mode: bool) -> N
                 color_discrete_sequence=PALETTE,
                 title="Company Recruitment Distribution by Consistency",
             )
-            st.plotly_chart(_style_fig(fig_p, dark_mode), use_container_width=True)
+            _plot(fig_p, dark_mode, height=320)
 
 
 def render_placement_analytics(filtered_df: pd.DataFrame, dark_mode: bool) -> None:
@@ -273,7 +282,7 @@ def render_placement_analytics(filtered_df: pd.DataFrame, dark_mode: bool) -> No
         fig.add_trace(go.Bar(x=yoy["academic_year"], y=yoy["records"], name="Placement Records", marker_color="#4338CA"))
         fig.add_trace(go.Scatter(x=yoy["academic_year"], y=yoy["unique_students"], name="Unique Students", mode="lines+markers", line=dict(color="#10B981", width=3)))
         fig.update_layout(title="Multi-Year Records vs. Unique Students")
-        st.plotly_chart(_style_fig(fig, dark_mode), use_container_width=True)
+        _plot(fig, dark_mode)
 
     with c2:
         fig_co = px.line(
@@ -286,18 +295,18 @@ def render_placement_analytics(filtered_df: pd.DataFrame, dark_mode: bool) -> No
             title="Recruiting Company Participation Trend",
         )
         fig_co.update_traces(textposition="top center")
-        st.plotly_chart(_style_fig(fig_co, dark_mode), use_container_width=True)
+        _plot(fig_co, dark_mode)
 
     c3, c4 = st.columns(2)
     with c3:
         if not comp.empty:
             fig_t = px.bar(comp.head(10), x="recruitment_count", y="company_name", orientation="h", color_discrete_sequence=["#2563EB"], title="Top 10 Recruiting Companies")
             fig_t.update_layout(yaxis={"categoryorder": "total ascending"})
-            st.plotly_chart(_style_fig(fig_t, dark_mode), use_container_width=True)
+            _plot(fig_t, dark_mode)
     with c4:
         if not dept.empty:
             fig_d = px.pie(dept.head(8), names="branch", values="records", hole=0.48, color_discrete_sequence=PALETTE, title="Placement Distribution Across Departments")
-            st.plotly_chart(_style_fig(fig_d, dark_mode), use_container_width=True)
+            _plot(fig_d, dark_mode)
 
     st.subheader("Year-on-Year Growth Comparison")
     st.dataframe(yoy, use_container_width=True, hide_index=True)
@@ -331,14 +340,14 @@ def render_department_insights(filtered_df: pd.DataFrame, dark_mode: bool) -> No
         yr_br = f_sub.groupby("academic_year").size().reset_index(name="records")
         fig_yb = px.bar(yr_br, x="academic_year", y="records", text="records", color_discrete_sequence=["#4338CA"], title=f"{focus_dept} – Year-wise Performance")
         fig_yb.update_traces(textposition="outside")
-        st.plotly_chart(_style_fig(fig_yb, dark_mode), use_container_width=True)
+        _plot(fig_yb, dark_mode)
     with c2:
         top_co = f_sub["company_name"].dropna().value_counts().head(8).reset_index()
         top_co.columns = ["Company", "Hires"]
         if not top_co.empty:
             fig_tc = px.bar(top_co, x="Hires", y="Company", orientation="h", color_discrete_sequence=["#06B6D4"], title=f"{focus_dept} – Top Recruiting Companies")
             fig_tc.update_layout(yaxis={"categoryorder": "total ascending"})
-            st.plotly_chart(_style_fig(fig_tc, dark_mode), use_container_width=True)
+            _plot(fig_tc, dark_mode)
 
     st.subheader("Multi-Department Comparison")
     all_depts = dept_df["branch"].tolist()
@@ -350,7 +359,7 @@ def render_department_insights(filtered_df: pd.DataFrame, dark_mode: bool) -> No
         sub = sub[sub["branch_label"].isin(selected)]
         trend = sub.groupby(["academic_year", "branch_label"]).size().reset_index(name="records")
         fig_cmp = px.line(trend, x="academic_year", y="records", color="branch_label", markers=True, color_discrete_sequence=PALETTE, title="Department Year-wise Comparison")
-        st.plotly_chart(_style_fig(fig_cmp, dark_mode), use_container_width=True)
+        _plot(fig_cmp, dark_mode)
 
         piv = trend.pivot(index="branch_label", columns="academic_year", values="records").fillna(0)
         if "2022–23" in piv.columns and "2024–25" in piv.columns:
@@ -404,13 +413,13 @@ def render_company_intelligence(filtered_df: pd.DataFrame, dark_mode: bool) -> N
         co_yr = co_sub.groupby("academic_year").size().reset_index(name="hires")
         fig_co = px.bar(co_yr, x="academic_year", y="hires", text="hires", color_discrete_sequence=["#7C3AED"], title=f"{selected_company} – Year-wise Recruitment")
         fig_co.update_traces(textposition="outside")
-        st.plotly_chart(_style_fig(fig_co, dark_mode), use_container_width=True)
+        _plot(fig_co, dark_mode)
 
         co_br = co_sub["branch"].fillna("Unknown").value_counts().reset_index()
         co_br.columns = ["Branch", "Hires"]
         if not co_br.empty:
             fig_cb = px.pie(co_br, names="Branch", values="Hires", hole=0.45, color_discrete_sequence=PALETTE, title=f"{selected_company} – Department Hiring Mix")
-            st.plotly_chart(_style_fig(fig_cb, dark_mode), use_container_width=True)
+            _plot(fig_cb, dark_mode)
 
     st.subheader("Side-by-Side Company Comparison")
     cmp_cos = st.multiselect("Compare up to 4 companies across years", comp_df["company_name"].tolist(), default=comp_df["company_name"].head(3).tolist())
@@ -418,7 +427,7 @@ def render_company_intelligence(filtered_df: pd.DataFrame, dark_mode: bool) -> N
         c_sub = filtered_df[filtered_df["company_name"].isin(cmp_cos)]
         c_trend = c_sub.groupby(["academic_year", "company_name"]).size().reset_index(name="hires")
         fig_cc = px.line(c_trend, x="academic_year", y="hires", color="company_name", markers=True, color_discrete_sequence=PALETTE, title="Multi-Company Recruitment Comparison")
-        st.plotly_chart(_style_fig(fig_cc, dark_mode), use_container_width=True)
+        _plot(fig_cc, dark_mode)
 
 
 def render_ai_assistant(
@@ -477,7 +486,7 @@ def render_ai_assistant(
             with c2:
                 fig_ai = px.bar(top_df.head(6), x="Placements", y="Company", orientation="h", color_discrete_sequence=["#4338CA"], title="Top Recruiters in Query Scope")
                 fig_ai.update_layout(yaxis={"categoryorder": "total ascending"})
-                st.plotly_chart(_style_fig(fig_ai, dark_mode), use_container_width=True)
+                _plot(fig_ai, dark_mode, height=290)
 
         evidence = last_res.get("retrieved", {}).get("results", [])
         if evidence:
@@ -532,7 +541,7 @@ def render_innovation_lab(filtered_df: pd.DataFrame, dark_mode: bool) -> None:
         else:
             fc_df = pd.DataFrame({"Academic Year": fc["historical_years"], "Actual Records": fc["historical_counts"], "Linear Baseline": fc["fitted_counts"]})
             fig = px.line(fc_df, x="Academic Year", y=["Actual Records", "Linear Baseline"], markers=True, color_discrete_sequence=["#4338CA", "#EC4899"], title=f"Completed-Year Baseline (MAE: {fc['mae']})")
-            st.plotly_chart(_style_fig(fig, dark_mode), use_container_width=True)
+            _plot(fig, dark_mode)
             st.info(f"**Next Completed-Cycle Estimate:** `{fc['estimated_next_completed']}` records.  \n{fc['limitation']}")
 
 

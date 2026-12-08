@@ -56,6 +56,41 @@ h1, h2, h3, .jakarta {{
     color: {text_primary};
 }}
 
+#MainMenu, footer {{
+    visibility: hidden;
+}}
+
+.block-container {{
+    padding-top: 1.35rem !important;
+    padding-bottom: 1.5rem !important;
+    max-width: 1440px !important;
+}}
+
+.stTabs [data-baseweb="tab-list"] {{
+    gap: 8px;
+    background: {surface};
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid {border};
+}}
+
+.stTabs [data-baseweb="tab"] {{
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-weight: 600;
+}}
+
+.stTabs [aria-selected="true"] {{
+    background: linear-gradient(135deg, #4338CA, #7C3AED) !important;
+    color: #FFFFFF !important;
+}}
+
+div[data-testid="stDataFrame"] {{
+    border: 1px solid {border};
+    border-radius: 12px;
+    overflow: hidden;
+}}
+
 section[data-testid="stSidebar"] {{
     background: linear-gradient(180deg, #10172A 0%, #17203B 60%, #1E1B4B 100%);
     border-right: 1px solid rgba(255, 255, 255, 0.08);
