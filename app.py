@@ -1,7 +1,8 @@
-"""PlaceTrends – 4-Year Enterprise AI Placement Intelligence Platform."""
+"""PlaceTrends – Enterprise 4-Year Placement Intelligence Platform."""
 
 from __future__ import annotations
 
+import html
 import math
 import sys
 from pathlib import Path
@@ -35,45 +36,29 @@ from analytics import (  # noqa: E402
 from ui_theme import HERO_AI_SVG, LUCIDE_ICONS, get_theme_css, render_kpi_card  # noqa: E402
 
 st.set_page_config(
-    page_title="PlaceTrends – 4-Year Enterprise Placement Intelligence",
-    page_icon="📊",
+    page_title="PlaceTrends – Enterprise Placement Intelligence",
+    page_icon="chart_with_upwards_trend",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-NAV_SECTIONS = [
-    "Overview",
-    "4-Year Insights",
-    "Year-wise Analytics",
-    "Department Intelligence",
-    "Company Intelligence",
-    "Placement Trends",
-    "AI Placement Analyst",
-    "Records & Reports",
+NAV_GROUPS = [
+    ("Analytics", ["Overview", "4-Year Insights", "Year-wise Analytics"]),
+    ("Intelligence", ["Department Intelligence", "Company Intelligence", "Placement Trends", "AI Placement Analyst"]),
+    ("Data", ["Records & Reports"]),
 ]
 
-NAV_MENU_LABELS = {
-    "Overview": "⊞  Overview",
-    "4-Year Insights": "📊  4-Year Insights",
-    "Year-wise Analytics": "📈  Year-wise Analytics",
-    "Department Intelligence": "🎓  Department Intelligence",
-    "Company Intelligence": "🏢  Company Intelligence",
-    "Placement Trends": "⚡  Placement Trends",
-    "AI Placement Analyst": "🧠  AI Placement Analyst",
-    "Records & Reports": "📁  Records & Reports",
-}
+NAV_SECTIONS = [sec for _, secs in NAV_GROUPS for sec in secs]
 
-EXAMPLE_PROMPTS = [
-    "Compare placements across all four years.",
-    "Which year recorded the highest placements?",
-    "Which department improved the most?",
-    "Which department has a declining trend?",
-    "Which companies recruited continuously for four years?",
-    "Which companies are new in 2025–26?",
-    "Compare CSE, ECE and MBA placements.",
-    "Give me a complete four-year placement summary.",
-    "Identify important recruitment trends.",
-    "Generate a department-wise comparison.",
+SUGGESTED_QUESTIONS = [
+    ("Trends", "Compare placements across all four years."),
+    ("Trends", "Which year recorded the highest placements?"),
+    ("Department", "Which department improved the most?"),
+    ("Department", "Which department has a declining trend?"),
+    ("Company", "Which companies recruited continuously for four years?"),
+    ("Company", "Which companies are new in 2025–26?"),
+    ("Department", "Compare CSE, ECE and MBA placements."),
+    ("Trends", "Give me a complete four-year placement summary."),
 ]
 
 FOLLOWUP_SUGGESTIONS = [
@@ -82,7 +67,7 @@ FOLLOWUP_SUGGESTIONS = [
     "Which branches did IBM recruit from?",
 ]
 
-PALETTE = ["#7655FF", "#35D5E8", "#A17BFF", "#F2B84B", "#10B981", "#EC4899"]
+PALETTE = ["#4F46E5", "#2563EB", "#64748B", "#0EA5E9", "#10B981", "#94A3B8"]
 
 
 @st.cache_data(show_spinner=False)
@@ -107,7 +92,7 @@ def _clear_filters() -> None:
     st.session_state["f_companies"] = ["ALL"]
     st.session_state["f_search"] = ""
     st.session_state["top_year_pick"] = "ALL"
-    st.toast("All filters reset to ALL.", icon="🧹")
+    st.toast("Filters reset to ALL.")
 
 
 def _on_top_year_change() -> None:
@@ -119,25 +104,38 @@ def _set_ai_prompt(prompt: str) -> None:
     st.session_state["pending_ai_prompt"] = prompt
 
 
-def _clear_chat() -> None:
+def _toggle_more_prompts() -> None:
+    st.session_state["show_all_prompts"] = not st.session_state.get("show_all_prompts", False)
+
+
+def _request_clear_chat() -> None:
+    st.session_state["confirm_clear_chat"] = True
+
+
+def _confirm_clear_chat() -> None:
     st.session_state["chat_history"] = []
     st.session_state["last_result"] = None
     st.session_state["pending_ai_prompt"] = ""
-    st.toast("Conversation cleared.", icon="🗑️")
+    st.session_state["confirm_clear_chat"] = False
+    st.toast("Conversation cleared.")
 
 
-def _style_fig(fig: go.Figure, dark_mode: bool, height: int = 320) -> go.Figure:
+def _cancel_clear_chat() -> None:
+    st.session_state["confirm_clear_chat"] = False
+
+
+def _style_fig(fig: go.Figure, dark_mode: bool, height: int = 310) -> go.Figure:
     template = "plotly_dark" if dark_mode else "plotly_white"
-    text_color = "#E6E8F0" if dark_mode else "#0B1020"
-    grid_color = "rgba(163, 170, 192, 0.14)"
+    text_color = "#F8FAFC" if dark_mode else "#0F172A"
+    grid_color = "rgba(148, 163, 184, 0.16)"
     fig.update_layout(
         template=template,
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, sans-serif", color=text_color, size=12),
-        title_font=dict(family="Plus Jakarta Sans, sans-serif", size=15, color=text_color),
-        margin=dict(l=12, r=12, t=42, b=12),
+        title_font=dict(family="Inter, sans-serif", size=14, color=text_color),
+        margin=dict(l=12, r=12, t=40, b=12),
         hovermode="x unified",
         xaxis=dict(gridcolor=grid_color, zeroline=False),
         yaxis=dict(gridcolor=grid_color, zeroline=False),
@@ -145,17 +143,28 @@ def _style_fig(fig: go.Figure, dark_mode: bool, height: int = 320) -> go.Figure:
     return fig
 
 
-def _plot(fig: go.Figure, dark_mode: bool, height: int = 320) -> None:
+def _plot(fig: go.Figure, dark_mode: bool, caption: str = "", height: int = 310) -> None:
     st.plotly_chart(_style_fig(fig, dark_mode, height=height), use_container_width=True, config={"displayModeBar": False})
+    if caption:
+        st.caption(caption)
+
+
+def _page_header(title: str, subtitle: str) -> None:
+    st.markdown(
+        f'<div class="pt-page-header">'
+        f'<h2 class="pt-page-title">{html.escape(title)}</h2>'
+        f'<p class="pt-page-sub">{html.escape(subtitle)}</p>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
 
 def render_topbar(df: pd.DataFrame, nav: str) -> bool:
-    c1, c2, c3, c4, c5, c6 = st.columns([2.4, 2.0, 1.25, 0.75, 1.0, 0.75], gap="small")
+    c1, c2, c3, c4, c5, c6 = st.columns([2.4, 2.0, 1.2, 0.9, 1.0, 0.9], gap="small")
     with c1:
         st.markdown(
             f'<div class="pt-topbar">'
-            f'<div style="font-size:0.74rem;opacity:0.75;font-weight:600;">PlaceTrends &nbsp;/&nbsp; {nav}</div>'
-            f'<div style="font-family:\'Plus Jakarta Sans\',sans-serif;font-size:1.02rem;font-weight:800;">4-Year Placement Intelligence</div>'
+            f'<span style="font-size:0.80rem;font-weight:600;">PlaceTrends / {html.escape(nav)}</span>'
             f'</div>',
             unsafe_allow_html=True,
         )
@@ -163,47 +172,44 @@ def render_topbar(df: pd.DataFrame, nav: str) -> bool:
         st.text_input("Global Search", key="f_search", placeholder="Search student, company, branch, PDF...", label_visibility="collapsed")
     with c3:
         yr_opts = ["ALL"] + sorted(df["academic_year"].dropna().unique().tolist())
-        st.selectbox("Year", yr_opts, key="top_year_pick", on_change=_on_top_year_change, label_visibility="collapsed")
+        st.selectbox("Academic Year", yr_opts, key="top_year_pick", on_change=_on_top_year_change, label_visibility="collapsed")
     with c4:
-        with st.popover("🔔", use_container_width=True):
+        with st.popover("Alerts", use_container_width=True):
             st.markdown("**Dataset Verification**")
             st.write(f"- `{len(df):,}` verified records")
-            st.write("- `4` PDFs (`39` pages) · `0` errors")
+            st.write("- `4` PDFs (`39` pages), `0` errors")
             st.write("- `2025–26` cycle is in progress")
     with c5:
-        dark_mode = st.toggle("🌙 Dark", key="dark_mode")
+        dark_mode = st.toggle("Dark mode", key="dark_mode")
     with c6:
-        with st.popover("👤", use_container_width=True):
+        with st.popover("Profile", use_container_width=True):
             st.markdown("**Placement Officer**")
-            st.caption("MIT Mysore · Enterprise View")
-            st.caption("Render Free-Tier Ready")
+            st.caption("MIT Mysore")
+            st.caption("Enterprise Edition")
     return dark_mode
 
 
 def render_overview(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict, dark_mode: bool) -> None:
-    # 1. Cinematic VibeFinder-inspired Hero (Text Left + AI/Data SVG Right)
-    h_left, h_right = st.columns([1.35, 1])
+    h_left, h_right = st.columns([1.4, 1], gap="medium")
     with h_left:
         st.markdown(
-            '<div class="pt-hero" style="margin-bottom:0.65rem;">'
-            '<div class="pt-badge">4-YEAR ENTERPRISE PLACEMENT INTELLIGENCE · VERIFIED PDFs</div>'
-            '<h1 style="font-size:2.05rem;font-weight:800;line-height:1.15;margin:0 0 0.45rem 0;color:#FFFFFF;">'
-            'Four Years of Data.<br/>One Clear Placement Vision.'
-            '</h1>'
-            '<p style="font-size:0.94rem;color:#E6E8F0;margin:0;">'
-            'Explore institutional placement performance, discover department trends, and understand company recruitment '
-            'patterns across 2022–23 to 2025–26 through verified placement intelligence.'
+            '<div class="pt-surface">'
+            '<div style="font-size:0.72rem;font-weight:600;color:var(--accent-primary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">'
+            'Verified Dataset · 2022–23 to 2025–26 (In Progress)</div>'
+            '<h1 style="font-size:1.85rem;font-weight:700;line-height:1.2;margin:0 0 8px 0;">'
+            'Four Years of Data. One Clear Placement Vision.</h1>'
+            '<p style="font-size:0.92rem;color:var(--text-secondary);margin:0;">'
+            'Analyze institutional placement records, department growth, and recruiter continuity backed by verified college PDFs.'
             '</p></div>',
             unsafe_allow_html=True,
         )
         b1, b2 = st.columns(2)
-        b1.button("Explore 4-Year Insights →", type="primary", use_container_width=True, key="ov_4yr", on_click=_navigate_to, args=("4-Year Insights",))
-        b2.button("Ask AI Placement Analyst ✨", use_container_width=True, key="ov_ai", on_click=_navigate_to, args=("AI Placement Analyst",))
+        b1.button("Explore 4-Year Insights", type="primary", use_container_width=True, key="ov_4yr", on_click=_navigate_to, args=("4-Year Insights",))
+        b2.button("Ask AI Placement Analyst", use_container_width=True, key="ov_ai", on_click=_navigate_to, args=("AI Placement Analyst",))
     with h_right:
-        st.markdown(f'<div class="pt-glass-card" style="padding:0.75rem;margin-bottom:0.5rem;">{HERO_AI_SVG}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="pt-surface" style="padding:12px;">{HERO_AI_SVG}</div>', unsafe_allow_html=True)
 
-    # 2. Four Clickable Academic-Year Cards
-    st.markdown("#### Academic Year Snapshot (Click a Year for Detailed Analytics)")
+    st.markdown("#### Academic Year Snapshot")
     yoy_full = year_over_year_growth(full_df)
     yr_cols = st.columns(4)
     for idx, yr in enumerate(ALL_YEARS):
@@ -212,40 +218,36 @@ def render_overview(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict
         rec_cnt = int(row["records"].iloc[0]) if not row.empty else 0
         stu_cnt = int(row["unique_students"].iloc[0]) if not row.empty else 0
         co_cnt = int(row["unique_companies"].iloc[0]) if not row.empty else 0
-        dept_cnt = int(sub_yr["branch"].dropna().nunique())
         pct_chg = row["pct_change"].iloc[0] if not row.empty else None
         badge = "In Progress" if yr == "2025–26" else (f"{pct_chg:+.1f}% YoY" if pd.notna(pct_chg) else "Baseline")
-        accent = "#35D5E8" if yr == "2025–26" else "#7655FF"
         render_kpi_card(
             yr_cols[idx],
             "calendar",
-            accent,
+            "#4F46E5",
             f"AY {yr}",
             f"{rec_cnt:,}",
-            f"{stu_cnt} students · {co_cnt} cos · {dept_cnt} depts ({badge})",
+            f"{stu_cnt} students · {co_cnt} cos · {badge}",
         )
         yr_cols[idx].button(f"Inspect {yr}", key=f"open_yr_{yr}", use_container_width=True, on_click=_open_year_insights, args=(yr,))
 
     st.write("")
-    # 3. Core KPI Cards with Sparklines
     yoy = year_over_year_growth(filtered_df)
     rec_spark = yoy["records"].tolist() if len(yoy) >= 2 else None
     comp_spark = yoy["unique_companies"].tolist() if len(yoy) >= 2 else None
     k1, k2, k3, k4 = st.columns(4)
-    render_kpi_card(k1, "records", "#7655FF", "Placement Records", f"{kpis['total_records']:,}", f"{kpis['unique_students']:,} unique students", rec_spark)
-    render_kpi_card(k2, "building", "#35D5E8", "Recruiting Companies", f"{kpis['unique_companies']:,}", f"{len(kpis['continuous_recruiters'])} continuous (4/4)", comp_spark)
-    render_kpi_card(k3, "layers", "#A17BFF", "Departments Covered", kpis["branches_count"], f"{len(kpis['new_recruiters_2025_26'])} new in 2025–26")
-    render_kpi_card(k4, "award", "#F2B84B", "Package Data", "N/A", "CTC not in source PDFs")
+    render_kpi_card(k1, "records", "#4F46E5", "Placement Records", f"{kpis['total_records']:,}", f"{kpis['unique_students']:,} unique students", rec_spark)
+    render_kpi_card(k2, "building", "#2563EB", "Recruiting Companies", f"{kpis['unique_companies']:,}", f"{len(kpis['continuous_recruiters'])} continuous (4/4)", comp_spark)
+    render_kpi_card(k3, "layers", "#4F46E5", "Departments Covered", kpis["branches_count"], f"{len(kpis['new_recruiters_2025_26'])} new in 2025–26")
+    render_kpi_card(k4, "award", "#64748B", "Package Data", "N/A", "CTC not in source PDFs")
 
-    # 4. Quick Analytics Navigation Cards
     st.markdown("#### Quick Analytics")
     qa = [
-        ("Year-wise Analytics", "Year-wise Analytics", "Multi-year growth & YoY deltas"),
-        ("Department Comparison", "Department Intelligence", "Rankings & branch trajectories"),
-        ("Company Recruitment", "Company Intelligence", "Continuous, new & stopped recruiters"),
-        ("Placement Trends", "Placement Trends", "Observed changes & baselines"),
-        ("AI Insights", "AI Placement Analyst", "Ask natural-language questions"),
-        ("Detailed Reports", "Records & Reports", "CSV, Markdown & Print/PDF exports"),
+        ("Year-wise Analytics", "Year-wise Analytics", "Annual totals and YoY changes"),
+        ("Department Comparison", "Department Intelligence", "Branch rankings and trajectories"),
+        ("Company Recruitment", "Company Intelligence", "Continuous, new, and absent recruiters"),
+        ("Placement Trends", "Placement Trends", "Observed trends and baselines"),
+        ("AI Insights", "AI Placement Analyst", "Grounded natural-language Q&A"),
+        ("Detailed Reports", "Records & Reports", "CSV, Markdown, and Print/PDF exports"),
     ]
     q_cols = st.columns(6)
     for idx, (title, target, desc) in enumerate(qa):
@@ -253,21 +255,20 @@ def render_overview(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict
 
 
 def render_four_year_insights(filtered_df: pd.DataFrame, dark_mode: bool) -> None:
-    st.header("4-Year Placement Insights (2022–23 to 2025–26)")
-    st.caption("Compare any 2, 3, or 4 academic years. Note: 2025–26 is currently in progress.")
+    _page_header("4-Year Placement Insights", "Multi-year comparison across 2022–23, 2023–24, 2024–25, and 2025–26 (in progress).")
 
     fy = four_year_overview_metrics(filtered_df)
     r1 = st.columns(4)
-    render_kpi_card(r1[0], "records", "#7655FF", "Total Placement Records", f"{fy['total_records']:,}", "Across selected scope")
-    render_kpi_card(r1[1], "award", "#35D5E8", "Total Unique Students", f"{fy['unique_students']:,}", "Distinct student-year pairs")
-    render_kpi_card(r1[2], "building", "#A17BFF", "Recruiting Companies", f"{fy['total_companies']:,}", "Distinct employers")
-    render_kpi_card(r1[3], "calendar", "#F2B84B", "Best Completed Year", fy["best_completed_year"], f"{fy['best_completed_count']:,} records")
+    render_kpi_card(r1[0], "records", "#4F46E5", "Total Placement Records", f"{fy['total_records']:,}", "Across selected scope")
+    render_kpi_card(r1[1], "award", "#2563EB", "Total Unique Students", f"{fy['unique_students']:,}", "Distinct student-year pairs")
+    render_kpi_card(r1[2], "building", "#4F46E5", "Recruiting Companies", f"{fy['total_companies']:,}", "Distinct employers")
+    render_kpi_card(r1[3], "calendar", "#10B981", "Best Completed Year", fy["best_completed_year"], f"{fy['best_completed_count']:,} records")
 
     st.write("")
     r2 = st.columns(3)
-    render_kpi_card(r2[0], "layers", "#10B981", "Highest Growth Dept", fy["highest_growth_dept"], f"{fy['highest_growth_diff']:+d} (2022–23 → 2024–25)")
-    render_kpi_card(r2[1], "sparkles", "#7655FF", "Continuous Recruiters", len(fy["continuous_recruiters"]), "Active all 4 academic years")
-    render_kpi_card(r2[2], "building", "#35D5E8", "New Recruiters (2025–26)", len(fy["new_recruiters_2025_26"]), f"{len(fy['stopped_recruiters'])} absent in 2024–26")
+    render_kpi_card(r2[0], "layers", "#10B981", "Highest Growth Dept", fy["highest_growth_dept"], f"{fy['highest_growth_diff']:+d} (2022–23 to 2024–25)")
+    render_kpi_card(r2[1], "sparkles", "#4F46E5", "Continuous Recruiters", len(fy["continuous_recruiters"]), "Active all 4 academic years")
+    render_kpi_card(r2[2], "building", "#64748B", "New Recruiters (2025–26)", len(fy["new_recruiters_2025_26"]), f"{len(fy['stopped_recruiters'])} absent in 2024–26")
 
     available_yrs = sorted(filtered_df["academic_year"].dropna().unique().tolist())
     sel_compare = st.multiselect("Select 2, 3, or 4 academic years to compare", available_yrs, default=available_yrs)
@@ -277,15 +278,31 @@ def render_four_year_insights(filtered_df: pd.DataFrame, dark_mode: bool) -> Non
     g1, g2 = st.columns(2)
     with g1:
         if not yoy.empty:
-            fig_line = px.line(yoy, x="academic_year", y=["records", "unique_students"], markers=True, color_discrete_sequence=["#7655FF", "#35D5E8"], title="Placement Records vs. Unique Students")
-            _plot(fig_line, dark_mode)
+            fig_line = px.line(
+                yoy,
+                x="academic_year",
+                y=["records", "unique_students"],
+                markers=True,
+                color_discrete_sequence=["#4F46E5", "#10B981"],
+                labels={"value": "Count", "academic_year": "Academic Year", "variable": "Metric"},
+                title="Placement Records vs. Unique Students",
+            )
+            _plot(fig_line, dark_mode, "Comparison of total offer records and distinct placed students per year.")
     with g2:
         if not yoy.empty:
-            fig_co = px.bar(yoy, x="academic_year", y="unique_companies", text="unique_companies", color_discrete_sequence=["#F2B84B"], title="Recruiting Companies by Academic Year")
+            fig_co = px.bar(
+                yoy,
+                x="academic_year",
+                y="unique_companies",
+                text="unique_companies",
+                color_discrete_sequence=["#2563EB"],
+                labels={"unique_companies": "Companies", "academic_year": "Academic Year"},
+                title="Recruiting Companies by Academic Year",
+            )
             fig_co.update_traces(textposition="outside")
-            _plot(fig_co, dark_mode)
+            _plot(fig_co, dark_mode, "Count of distinct recruiting organizations per academic year.")
 
-    st.subheader("Department Improvement & Decline Matrix")
+    st.subheader("Department Improvement and Decline Matrix")
     dept_mat = department_four_year_matrix(cmp_df)
     if not dept_mat.empty:
         st.dataframe(dept_mat, use_container_width=True, hide_index=True)
@@ -298,33 +315,50 @@ def render_four_year_insights(filtered_df: pd.DataFrame, dark_mode: bool) -> Non
 
 
 def render_year_analytics(filtered_df: pd.DataFrame, dark_mode: bool) -> None:
-    st.header("Year-wise Analytics")
+    _page_header("Year-wise Analytics", "Annual placement volume, top recruiters, and year-over-year deltas.")
     yoy = year_over_year_growth(filtered_df)
     comp = company_intelligence(filtered_df)
     dept = department_analytics(filtered_df)
 
     c1, c2 = st.columns(2)
     with c1:
-        fig = px.area(yoy, x="academic_year", y="records", markers=True, text="records", color_discrete_sequence=["#7655FF"], title="Annual Placement Records Trajectory")
+        fig = px.area(
+            yoy,
+            x="academic_year",
+            y="records",
+            markers=True,
+            text="records",
+            color_discrete_sequence=["#4F46E5"],
+            labels={"records": "Placement Records", "academic_year": "Academic Year"},
+            title="Annual Placement Records Trajectory",
+        )
         fig.update_traces(textposition="top center")
-        _plot(fig, dark_mode)
+        _plot(fig, dark_mode, "2025–26 reflects in-progress placement records.")
     with c2:
         if not comp.empty:
-            fig_t = px.bar(comp.head(10), x="recruitment_count", y="company_name", orientation="h", color_discrete_sequence=["#35D5E8"], title="Top 10 Recruiting Companies")
+            fig_t = px.bar(
+                comp.head(10),
+                x="recruitment_count",
+                y="company_name",
+                orientation="h",
+                color_discrete_sequence=["#2563EB"],
+                labels={"recruitment_count": "Students Placed", "company_name": "Company"},
+                title="Top 10 Recruiting Companies",
+            )
             fig_t.update_layout(yaxis={"categoryorder": "total ascending"})
-            _plot(fig_t, dark_mode)
+            _plot(fig_t, dark_mode, "Ranked by total placement records in current filter scope.")
 
     if not dept.empty:
         fig_d = px.pie(dept.head(8), names="branch", values="records", hole=0.52, color_discrete_sequence=PALETTE, title="Department Share Across Selected Scope")
-        _plot(fig_d, dark_mode)
+        _plot(fig_d, dark_mode, "Top 8 departments by placement record share.")
 
     st.subheader("Year-over-Year Growth Table")
     st.dataframe(yoy, use_container_width=True, hide_index=True)
-    st.info("**Data Transparency:** Source PDFs do not include CTC/salary values or total eligible-student denominators, so salary and placement-percentage metrics are not fabricated.")
+    st.info("**Data Transparency:** Source PDFs do not include CTC/salary values or total eligible-student denominators.")
 
 
 def render_department_insights(filtered_df: pd.DataFrame, dark_mode: bool) -> None:
-    st.header("Department Intelligence")
+    _page_header("Department Intelligence", "Department-level rankings, year-wise performance, and top hiring partners.")
     dept_df = department_analytics(filtered_df)
     if dept_df.empty:
         st.warning("No department records match the current filters.")
@@ -335,25 +369,33 @@ def render_department_insights(filtered_df: pd.DataFrame, dark_mode: bool) -> No
     f_row = dept_df[dept_df["branch"] == focus_dept].iloc[0]
 
     d1, d2, d3, d4 = st.columns(4)
-    render_kpi_card(d1, "records", "#7655FF", f"{focus_dept} Records", f"{f_row['records']:,}", f"{f_row['share_pct']}% of filtered total")
-    render_kpi_card(d2, "award", "#35D5E8", "Unique Students", f"{f_row['unique_students']:,}", "Distinct students in branch")
-    render_kpi_card(d3, "building", "#A17BFF", "Recruiting Companies", f"{f_row['unique_companies']:,}", "Companies hiring from branch")
-    render_kpi_card(d4, "sparkles", "#F2B84B", "Placement %", "N/A", "No eligible denominator in PDFs")
+    render_kpi_card(d1, "records", "#4F46E5", f"{focus_dept} Records", f"{f_row['records']:,}", f"{f_row['share_pct']}% of filtered total")
+    render_kpi_card(d2, "award", "#2563EB", "Unique Students", f"{f_row['unique_students']:,}", "Distinct students in branch")
+    render_kpi_card(d3, "building", "#4F46E5", "Recruiting Companies", f"{f_row['unique_companies']:,}", "Companies hiring from branch")
+    render_kpi_card(d4, "sparkles", "#64748B", "Placement %", "N/A", "No eligible denominator in PDFs")
 
     st.write("")
     c1, c2 = st.columns(2)
     with c1:
         yr_br = f_sub.groupby("academic_year").size().reset_index(name="records")
-        fig_yb = px.bar(yr_br, x="academic_year", y="records", text="records", color_discrete_sequence=["#7655FF"], title=f"{focus_dept} – Year-wise Performance")
+        fig_yb = px.bar(
+            yr_br,
+            x="academic_year",
+            y="records",
+            text="records",
+            color_discrete_sequence=["#4F46E5"],
+            labels={"records": "Placements", "academic_year": "Academic Year"},
+            title=f"{focus_dept} – Year-wise Performance",
+        )
         fig_yb.update_traces(textposition="outside")
-        _plot(fig_yb, dark_mode)
+        _plot(fig_yb, dark_mode, f"Annual placement records for {focus_dept}.")
     with c2:
         top_co = f_sub["company_name"].dropna().value_counts().head(8).reset_index()
         top_co.columns = ["Company", "Hires"]
         if not top_co.empty:
-            fig_tc = px.bar(top_co, x="Hires", y="Company", orientation="h", color_discrete_sequence=["#35D5E8"], title=f"{focus_dept} – Top Recruiting Companies")
+            fig_tc = px.bar(top_co, x="Hires", y="Company", orientation="h", color_discrete_sequence=["#2563EB"], title=f"{focus_dept} – Top Recruiting Companies")
             fig_tc.update_layout(yaxis={"categoryorder": "total ascending"})
-            _plot(fig_tc, dark_mode)
+            _plot(fig_tc, dark_mode, f"Top 8 employers hiring from {focus_dept}.")
 
     all_depts = dept_df["branch"].tolist()
     default_cmp = [d for d in ["CSE", "ECE", "ISE", "MECH", "MBA"] if d in all_depts][:4]
@@ -363,14 +405,23 @@ def render_department_insights(filtered_df: pd.DataFrame, dark_mode: bool) -> No
         sub["branch_label"] = sub["branch"].fillna("Unknown")
         sub = sub[sub["branch_label"].isin(selected)]
         trend = sub.groupby(["academic_year", "branch_label"]).size().reset_index(name="records")
-        fig_cmp = px.line(trend, x="academic_year", y="records", color="branch_label", markers=True, color_discrete_sequence=PALETTE, title="Department Year-wise Comparison")
-        _plot(fig_cmp, dark_mode)
+        fig_cmp = px.line(
+            trend,
+            x="academic_year",
+            y="records",
+            color="branch_label",
+            markers=True,
+            color_discrete_sequence=PALETTE,
+            labels={"records": "Placements", "academic_year": "Academic Year", "branch_label": "Department"},
+            title="Department Year-wise Comparison",
+        )
+        _plot(fig_cmp, dark_mode, "Multi-year comparison across selected departments.")
 
     st.dataframe(dept_df, use_container_width=True, hide_index=True)
 
 
 def render_company_intelligence(filtered_df: pd.DataFrame, dark_mode: bool) -> None:
-    st.header("Company Recruitment Intelligence")
+    _page_header("Company Intelligence", "Recruiter frequency, consistency scores, and department hiring mix.")
     comp_df = company_intelligence(filtered_df)
     if comp_df.empty:
         st.warning("Insufficient data for company intelligence.")
@@ -378,12 +429,11 @@ def render_company_intelligence(filtered_df: pd.DataFrame, dark_mode: bool) -> N
 
     top4 = comp_df.head(4)
     cols = st.columns(len(top4))
-    accents = ["#7655FF", "#35D5E8", "#A17BFF", "#F2B84B"]
     for idx, (_, row) in enumerate(top4.iterrows()):
         render_kpi_card(
             cols[idx],
             "building",
-            accents[idx % len(accents)],
+            "#4F46E5",
             row["company_name"][:24],
             f"{row['recruitment_count']} hires",
             f"{row['recruiter_tier']} · {row['consistency_score_pct']}%",
@@ -409,27 +459,35 @@ def render_company_intelligence(filtered_df: pd.DataFrame, dark_mode: bool) -> N
         selected_company = st.selectbox("Company Profile & Timeline", comp_df["company_name"].tolist(), index=0)
         co_sub = filtered_df[filtered_df["company_name"] == selected_company]
         co_yr = co_sub.groupby("academic_year").size().reset_index(name="hires")
-        fig_co = px.bar(co_yr, x="academic_year", y="hires", text="hires", color_discrete_sequence=["#7655FF"], title=f"{selected_company} – Year-wise Hires")
+        fig_co = px.bar(
+            co_yr,
+            x="academic_year",
+            y="hires",
+            text="hires",
+            color_discrete_sequence=["#4F46E5"],
+            labels={"hires": "Students Placed", "academic_year": "Academic Year"},
+            title=f"{selected_company} – Year-wise Hires",
+        )
         fig_co.update_traces(textposition="outside")
-        _plot(fig_co, dark_mode)
+        _plot(fig_co, dark_mode, f"Annual recruitment count for {selected_company}.")
 
         co_br = co_sub["branch"].fillna("Unknown").value_counts().reset_index()
         co_br.columns = ["Branch", "Hires"]
         if not co_br.empty:
             fig_cb = px.pie(co_br, names="Branch", values="Hires", hole=0.45, color_discrete_sequence=PALETTE, title=f"{selected_company} – Department Mix")
-            _plot(fig_cb, dark_mode)
+            _plot(fig_cb, dark_mode, f"Department distribution of offers from {selected_company}.")
 
 
 def render_placement_trends(filtered_df: pd.DataFrame, dark_mode: bool) -> None:
-    st.header("Placement Trend Analysis")
-    st.subheader("Observed Dataset Trends (Calculated Directly from Verified Records)")
+    _page_header("Placement Trends", "Observed dataset trends separated from exploratory simulations.")
+    st.subheader("Observed Dataset Trends")
     for ins in generate_auto_insights(filtered_df):
-        st.markdown(f'<div class="pt-insight">✓ {ins}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="pt-insight">{html.escape(ins)}</div>', unsafe_allow_html=True)
 
-    st.subheader("Exploratory Baselines & Hypothetical Simulations (Clearly Labeled)")
+    st.subheader("Exploratory Baselines and Hypothetical Simulations")
     c1, c2 = st.columns(2)
     with c1:
-        st.markdown('<div class="pt-glass-card"><h3 style="margin:0;">🧪 What-If Recruiter Simulator</h3><p style="margin:0.25rem 0 0 0;opacity:0.8;">Hypothetical simulation only — not actual placement outcomes.</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="pt-surface"><strong>What-If Recruiter Simulator</strong><br/><span style="font-size:0.82rem;color:var(--text-muted);">Hypothetical simulation only — not actual placement outcomes.</span></div>', unsafe_allow_html=True)
         extra_co = st.slider("Additional Recruiting Companies", 0, 50, 5)
         avg_hires = st.slider("Average Hires per New Company", 1, 25, 4)
         sim = what_if_simulation(filtered_df, extra_co, avg_hires)
@@ -439,15 +497,23 @@ def render_placement_trends(filtered_df: pd.DataFrame, dark_mode: bool) -> None:
         m3.metric("Simulated Lift", f"+{sim['pct_lift']}%")
 
     with c2:
-        st.markdown('<div class="pt-glass-card"><h3 style="margin:0;">🔮 Exploratory Trend Baseline</h3><p style="margin:0.25rem 0 0 0;opacity:0.8;">Linear baseline on completed cycles (2022–23 to 2024–25).</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="pt-surface"><strong>Exploratory Trend Baseline</strong><br/><span style="font-size:0.82rem;color:var(--text-muted);">Linear baseline on completed cycles (2022–23 to 2024–25).</span></div>', unsafe_allow_html=True)
         fc = exploratory_forecast(filtered_df)
         if not fc["available"]:
             st.warning(fc["reason"])
         else:
             fc_df = pd.DataFrame({"Academic Year": fc["historical_years"], "Actual Records": fc["historical_counts"], "Linear Baseline": fc["fitted_counts"]})
-            fig = px.line(fc_df, x="Academic Year", y=["Actual Records", "Linear Baseline"], markers=True, color_discrete_sequence=["#7655FF", "#F2B84B"], title=f"Completed-Year Baseline (MAE: {fc['mae']})")
-            _plot(fig, dark_mode)
-            st.info(f"**Next Completed-Cycle Estimate:** `{fc['estimated_next_completed']}` records.  \n{fc['limitation']}")
+            fig = px.line(
+                fc_df,
+                x="Academic Year",
+                y=["Actual Records", "Linear Baseline"],
+                markers=True,
+                color_discrete_sequence=["#4F46E5", "#64748B"],
+                labels={"value": "Records", "variable": "Series"},
+                title=f"Completed-Year Baseline (MAE: {fc['mae']})",
+            )
+            _plot(fig, dark_mode, fc["limitation"])
+            st.info(f"**Next Completed-Cycle Estimate:** `{fc['estimated_next_completed']}` records.")
 
 
 def render_ai_assistant(
@@ -458,38 +524,53 @@ def render_ai_assistant(
 ) -> None:
     top_l, top_r = st.columns([4, 1])
     with top_l:
-        st.header("AI Four-Year Placement Analyst")
-        st.caption("Grounded in ChromaDB + deterministic Pandas + Groq. Never fabricates figures.")
+        _page_header("AI Placement Analyst", "Ask natural-language questions grounded in verified placement records. No personal data is exposed.")
     with top_r:
-        st.button("🗑️ Clear Chat", use_container_width=True, key="clear_chat_btn", on_click=_clear_chat)
+        st.button("Clear Chat", use_container_width=True, key="clear_chat_btn", on_click=_request_clear_chat)
+
+    if st.session_state.get("confirm_clear_chat"):
+        st.warning("Clear the current conversation history?")
+        y_col, n_col, _ = st.columns([1, 1, 4])
+        y_col.button("Confirm Clear", type="primary", use_container_width=True, key="confirm_clear_yes", on_click=_confirm_clear_chat)
+        n_col.button("Cancel", use_container_width=True, key="confirm_clear_no", on_click=_cancel_clear_chat)
 
     ui_year = selected_years[0] if len(selected_years) == 1 and selected_years[0] != "ALL" else "ALL"
     ui_branch = selected_branches[0] if len(selected_branches) == 1 and selected_branches[0] != "ALL" else "ALL"
     ui_company = selected_companies[0] if len(selected_companies) == 1 and selected_companies[0] != "ALL" else "ALL"
 
-    if not st.session_state["chat_history"]:
-        st.markdown(
-            '<div class="pt-glass-card">'
-            '<h3 style="margin:0 0 0.3rem 0;">✨ Ask Your 4-Year Placement Analyst</h3>'
-            '<p style="margin:0;opacity:0.85;">Select a suggested prompt below or ask any question about 2022–23 to 2025–26 placement records.</p>'
-            '</div>',
-            unsafe_allow_html=True,
-        )
-
-    st.markdown("##### Suggested Questions")
+    # Suggested questions: 4 initially + Show more toggle
+    show_all = st.session_state.get("show_all_prompts", False)
+    visible_prompts = SUGGESTED_QUESTIONS if show_all else SUGGESTED_QUESTIONS[:4]
+    st.markdown("**Suggested Questions**")
     q_cols = st.columns(2)
-    for idx, prompt in enumerate(EXAMPLE_PROMPTS):
-        q_cols[idx % 2].button(prompt, key=f"ex_{idx}", use_container_width=True, on_click=_set_ai_prompt, args=(prompt,))
+    for idx, (cat, prompt) in enumerate(visible_prompts):
+        q_cols[idx % 2].button(f"[{cat}] {prompt}", key=f"ex_{idx}", use_container_width=True, on_click=_set_ai_prompt, args=(prompt,))
+    st.button("Show fewer" if show_all else "Show more questions", key="toggle_prompts_btn", on_click=_toggle_more_prompts)
 
-    for turn in st.session_state["chat_history"]:
-        if turn["role"] == "user":
-            st.markdown(f'<div class="chat-user"><strong>👤 You:</strong> {turn["content"]}</div>', unsafe_allow_html=True)
-        else:
-            st.markdown(f'<div class="chat-ai"><strong>✨ PlaceTrends AI:</strong><br/>{turn["content"]}</div>', unsafe_allow_html=True)
+    # Scrollable chat history container
+    chat_box = st.container(height=360, border=True)
+    with chat_box:
+        if not st.session_state["chat_history"]:
+            st.caption("Ask a question below or pick a suggested prompt. Answers are grounded in verified dataset records and Pandas calculations.")
+        for turn in st.session_state["chat_history"]:
+            if turn["role"] == "user":
+                st.markdown(f'<div class="chat-user"><strong>You</strong><br/>{html.escape(turn["content"])}</div>', unsafe_allow_html=True)
+            else:
+                src = turn.get("citation", "Source: processed_placements.csv + ChromaDB")
+                st.markdown(
+                    f'<div class="chat-ai"><strong>PlaceTrends Analyst</strong><br/>{html.escape(turn["content"])}'
+                    f'<div><span class="pt-citation">{html.escape(src)}</span></div></div>',
+                    unsafe_allow_html=True,
+                )
 
     last_res = st.session_state.get("last_result")
     if last_res:
-        with st.expander("📋 Copyable Response Text", expanded=False):
+        if last_res.get("status") == "llm_error":
+            st.error(last_res["answer"])
+            if st.session_state.get("last_query_sent"):
+                st.button("Retry Last Query", type="primary", key="retry_ai_btn", on_click=_set_ai_prompt, args=(st.session_state["last_query_sent"],))
+
+        with st.expander("Copyable Response Text", expanded=False):
             st.code(last_res["answer"], language="markdown")
 
         stats = last_res.get("retrieved", {}).get("stats", {})
@@ -499,18 +580,17 @@ def render_ai_assistant(
             with c1:
                 st.dataframe(top_df, use_container_width=True, hide_index=True)
             with c2:
-                fig_ai = px.bar(top_df.head(6), x="Placements", y="Company", orientation="h", color_discrete_sequence=["#7655FF"], title="Top Recruiters in Query Scope")
+                fig_ai = px.bar(top_df.head(6), x="Placements", y="Company", orientation="h", color_discrete_sequence=["#4F46E5"], title="Top Recruiters in Query Scope")
                 fig_ai.update_layout(yaxis={"categoryorder": "total ascending"})
-                _plot(fig_ai, dark_mode, height=290)
+                _plot(fig_ai, dark_mode, "Top companies matching the active query.", height=270)
 
         evidence = last_res.get("retrieved", {}).get("results", [])
         if evidence:
-            with st.expander("View Retrieved ChromaDB Evidence", expanded=False):
+            with st.expander("Retrieved Dataset Evidence", expanded=False):
                 for i, ev in enumerate(evidence, start=1):
                     st.markdown(f"**Evidence {i}** · Similarity `{ev['score']}` · `{ev['chunk_id']}`")
                     st.code(ev["document"], language="text")
 
-        st.markdown("##### Follow-up Prompts")
         f_cols = st.columns(len(FOLLOWUP_SUGGESTIONS))
         for idx, fp in enumerate(FOLLOWUP_SUGGESTIONS):
             f_cols[idx].button(fp, key=f"fu_{idx}", use_container_width=True, on_click=_set_ai_prompt, args=(fp,))
@@ -519,7 +599,8 @@ def render_ai_assistant(
     active_query = user_msg or st.session_state.get("pending_ai_prompt", "")
     if active_query:
         st.session_state["pending_ai_prompt"] = ""
-        with st.spinner("Retrieving placement evidence and synthesizing insights..."):
+        st.session_state["last_query_sent"] = active_query
+        with st.spinner("Waking up retrieval & analysing placement records..."):
             from generate import generate_insights
 
             res = generate_insights(
@@ -529,15 +610,17 @@ def render_ai_assistant(
                 ui_company=ui_company,
                 chat_history=st.session_state["chat_history"],
             )
+            ev_ids = [r["chunk_id"] for r in res.get("retrieved", {}).get("results", [])[:2]]
+            citation = f"Source: processed_placements.csv · {', '.join(ev_ids)}" if ev_ids else "Source: processed_placements.csv"
             st.session_state["last_result"] = res
             st.session_state["chat_history"].append({"role": "user", "content": active_query})
-            st.session_state["chat_history"].append({"role": "assistant", "content": res["answer"]})
+            st.session_state["chat_history"].append({"role": "assistant", "content": res["answer"], "citation": citation})
             st.rerun()
 
 
 def render_records_and_reports(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict) -> None:
-    st.header("Records & Reports")
-    tab1, tab2, tab3 = st.tabs(["📋 Placement Records", "📄 Reports & Exports", "🛡️ Data Quality & Trust"])
+    _page_header("Records & Reports", "Searchable placement records, downloadable reports, and data quality metrics.")
+    tab1, tab2, tab3 = st.tabs(["Placement Records", "Reports & Exports", "Data Quality & Trust"])
 
     with tab1:
         c_opt1, c_opt2 = st.columns([1.2, 1])
@@ -556,7 +639,7 @@ def render_records_and_reports(filtered_df: pd.DataFrame, full_df: pd.DataFrame,
         st.caption(f"Showing rows {start + 1}–{min(start + page_size, len(view))} of {len(view)} (Page {page_num}/{total_pages})")
         st.dataframe(view.iloc[start : start + page_size], use_container_width=True, hide_index=True)
 
-        st.download_button("⬇️ Download Filtered Records (CSV / Excel-compatible)", data=view.to_csv(index=False).encode("utf-8-sig"), file_name="placetrends_filtered.csv", mime="text/csv")
+        st.download_button("Download Filtered Records (CSV)", data=view.to_csv(index=False).encode("utf-8-sig"), file_name="placetrends_filtered.csv", mime="text/csv")
 
     with tab2:
         yoy = year_over_year_growth(filtered_df)
@@ -569,17 +652,17 @@ def render_records_and_reports(filtered_df: pd.DataFrame, full_df: pd.DataFrame,
         report_html = build_html_print_report(kpis, yoy, dept, comp, insights)
 
         dl1, dl2 = st.columns(2)
-        dl1.download_button("⬇️ Download 4-Year Report (.md)", data=report_md.encode("utf-8"), file_name="placetrends_4year_report.md", mime="text/markdown", type="primary", use_container_width=True)
-        dl2.download_button("🖨️ Download Print / PDF-Ready Report (.html)", data=report_html.encode("utf-8"), file_name="placetrends_print_report.html", mime="text/html", use_container_width=True)
+        dl1.download_button("Download 4-Year Report (.md)", data=report_md.encode("utf-8"), file_name="placetrends_4year_report.md", mime="text/markdown", type="primary", use_container_width=True)
+        dl2.download_button("Download Print / PDF-Ready Report (.html)", data=report_html.encode("utf-8"), file_name="placetrends_print_report.html", mime="text/html", use_container_width=True)
         with st.expander("Preview Report", expanded=True):
             st.markdown(report_md)
 
     with tab3:
         dq = data_quality_summary(full_df, BASE_DIR / "data" / "processed" / "extraction_checkpoint.json")
         d1, d2, d3, d4 = st.columns(4)
-        render_kpi_card(d1, "records", "#7655FF", "Source PDFs", dq["source_pdfs"], "2022–23 to 2025–26")
-        render_kpi_card(d2, "layers", "#35D5E8", "Pages Processed", dq["pages_processed"], "100% page coverage")
-        render_kpi_card(d3, "building", "#A17BFF", "Raw Extracted Rows", dq["raw_extracted_rows"], "Before deduplication")
+        render_kpi_card(d1, "records", "#4F46E5", "Source PDFs", dq["source_pdfs"], "2022–23 to 2025–26")
+        render_kpi_card(d2, "layers", "#2563EB", "Pages Processed", dq["pages_processed"], "100% page coverage")
+        render_kpi_card(d3, "building", "#64748B", "Raw Extracted Rows", dq["raw_extracted_rows"], "Before deduplication")
         render_kpi_card(d4, "award", "#10B981", "Valid Cleaned Rows", dq["valid_cleaned_rows"], f"{dq['extraction_errors']} extraction errors")
         st.write(f"- **Missing Branch Values:** `{dq['missing_branch_rows']}`  \n- **Missing Company Values:** `{dq['missing_company_rows']}`")
 
@@ -589,10 +672,13 @@ def main() -> None:
 
     defaults = {
         "nav_section": "Overview",
-        "dark_mode": True,
+        "dark_mode": False,
         "top_year_pick": "ALL",
         "query_text": "",
         "pending_ai_prompt": "",
+        "last_query_sent": "",
+        "show_all_prompts": False,
+        "confirm_clear_chat": False,
         "chat_history": [],
         "last_result": None,
         "f_years": ["ALL"],
@@ -608,27 +694,29 @@ def main() -> None:
 
     with st.sidebar:
         st.markdown(
-            f'<div style="display:flex;align-items:center;gap:12px;padding:4px 2px 10px 2px;">'
-            f'<span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#7957FF,#32D5F0);color:#FFFFFF;">{LUCIDE_ICONS["logo"]}</span>'
-            f'<div><div style="font-family:\'Plus Jakarta Sans\',sans-serif;font-size:1.22rem;font-weight:800;color:#FFFFFF;line-height:1.15;">PlaceTrends</div>'
-            f'<div style="font-size:0.72rem;color:#A3AAC0;font-weight:500;">4-Year Enterprise Intelligence</div></div></div>',
+            f'<div style="display:flex;align-items:center;gap:10px;padding:2px 2px 10px 2px;">'
+            f'<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:#4F46E5;color:#FFFFFF;">{LUCIDE_ICONS["logo"]}</span>'
+            f'<div><div style="font-size:1.05rem;font-weight:700;color:#FFFFFF;line-height:1.15;">PlaceTrends</div>'
+            f'<div style="font-size:0.70rem;color:#94A3B8;font-weight:500;">Enterprise Analytics</div></div></div>',
             unsafe_allow_html=True,
         )
-        st.markdown('<div style="height:1px;background:rgba(121,87,255,0.25);margin:4px 0 10px 0;"></div>', unsafe_allow_html=True)
 
         nav = st.session_state["nav_section"]
-        for idx, sec in enumerate(NAV_SECTIONS):
-            st.button(
-                NAV_MENU_LABELS[sec],
-                key=f"side_nav_{idx}",
-                type="primary" if nav == sec else "secondary",
-                use_container_width=True,
-                on_click=_navigate_to,
-                args=(sec,),
-            )
+        idx_counter = 0
+        for group_name, sections in NAV_GROUPS:
+            st.markdown(f'<div class="pt-nav-group">{html.escape(group_name)}</div>', unsafe_allow_html=True)
+            for sec in sections:
+                st.button(
+                    sec,
+                    key=f"side_nav_{idx_counter}",
+                    type="primary" if nav == sec else "secondary",
+                    use_container_width=True,
+                    on_click=_navigate_to,
+                    args=(sec,),
+                )
+                idx_counter += 1
 
-        st.markdown('<div style="height:1px;background:rgba(121,87,255,0.22);margin:12px 0;"></div>', unsafe_allow_html=True)
-
+        st.divider()
         sel_years = st.session_state["f_years"]
         sel_branches = st.session_state["f_branches"]
         sel_companies = st.session_state["f_companies"]
@@ -636,13 +724,7 @@ def main() -> None:
         if st.session_state["f_search"].strip():
             active_cnt += 1
 
-        st.markdown(
-            f'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">'
-            f'<span style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#E6E8F0;">Global Filters</span>'
-            f'<span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(121,87,255,0.28);color:#32D5F0;">{active_cnt} active</span>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown(f'<div class="pt-nav-group">Global Filters ({active_cnt} active)</div>', unsafe_allow_html=True)
         years_opts = ["ALL"] + sorted(df["academic_year"].dropna().unique().tolist())
         branch_opts = ["ALL"] + sorted(df["branch"].fillna("Unknown").unique().tolist())
         comp_opts = ["ALL"] + sorted(df["company_name"].fillna("Unknown").unique().tolist())
@@ -652,9 +734,9 @@ def main() -> None:
         sel_companies = st.multiselect("Recruiting Company", comp_opts, key="f_companies")
         st.button("Reset All Filters", use_container_width=True, key="clear_filters_btn", on_click=_clear_filters)
 
-        st.markdown('<div style="height:1px;background:rgba(121,87,255,0.22);margin:12px 0;"></div>', unsafe_allow_html=True)
-        st.markdown('<div style="font-size:0.80rem;font-weight:700;color:#FFFFFF;">Placement Officer · MIT Mysore</div>', unsafe_allow_html=True)
-        st.markdown('<div style="font-size:0.72rem;color:#A3AAC0;">PlaceTrends v4.1 · Render Free-Tier Ready</div>', unsafe_allow_html=True)
+        st.divider()
+        st.caption("Placement Officer · MIT Mysore")
+        st.caption("PlaceTrends v5.0")
 
     dark_mode = render_topbar(df, nav)
     if dark_mode != st.session_state.get("_applied_dark", dark_mode):
@@ -664,21 +746,25 @@ def main() -> None:
     search_txt = st.session_state.get("f_search", "")
     filtered_df = apply_filters(df, sel_years, sel_branches, sel_companies, search_txt)
 
-    chips_html = (
-        f'<span class="pt-chip">📅 Years: {", ".join(sel_years) or "ALL"}</span>'
-        f'<span class="pt-chip">🏛️ Branches: {", ".join(sel_branches) or "ALL"}</span>'
-        f'<span class="pt-chip">🏢 Companies: {", ".join(sel_companies) or "ALL"}</span>'
-        f'<span class="pt-chip">📊 Matching: {len(filtered_df):,} / {len(df):,}</span>'
+    search_chip = f'<span class="pt-chip">Search: {html.escape(search_txt.strip())}</span>' if search_txt.strip() else ""
+    st.markdown(
+        f'<div class="pt-filter-row">'
+        f'<div>'
+        f'<span class="pt-chip">Years: {html.escape(", ".join(sel_years) or "ALL")}</span>'
+        f'<span class="pt-chip">Branches: {html.escape(", ".join(sel_branches) or "ALL")}</span>'
+        f'<span class="pt-chip">Companies: {html.escape(", ".join(sel_companies) or "ALL")}</span>'
+        f'{search_chip}'
+        f'</div>'
+        f'<span class="pt-match-badge">Matching: {len(filtered_df):,} / {len(df):,}</span>'
+        f'</div>',
+        unsafe_allow_html=True,
     )
-    if search_txt.strip():
-        chips_html += f'<span class="pt-chip">🔎 Search: {search_txt.strip()}</span>'
-    st.markdown(f'<div style="margin-bottom:0.8rem;">{chips_html}</div>', unsafe_allow_html=True)
 
     if filtered_df.empty and nav != "AI Placement Analyst":
-        st.warning("Insufficient data: No placement records match the selected filters.")
-        st.markdown("**Diagnostic Breakdown:**")
+        st.warning("No placement records match the selected filters.")
         for note in diagnose_empty_filter(df, sel_years, sel_branches, sel_companies):
             st.write(f"- {note}")
+        st.button("Reset Filters", type="primary", key="empty_reset_btn", on_click=_clear_filters)
         return
 
     kpis = compute_kpis(filtered_df, df)
@@ -702,7 +788,7 @@ def main() -> None:
 
     st.divider()
     st.caption(
-        "PlaceTrends – AI-Powered College Placement Analytics Assistant. "
+        "PlaceTrends – Enterprise Placement Intelligence Platform. "
         "Insights are generated exclusively from the supplied college placement dataset."
     )
 
