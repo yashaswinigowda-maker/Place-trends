@@ -1,6 +1,19 @@
 [server]
 headless = true
+enableCORS = false
 enableXsrfProtection = false
 
 [browser]
 gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F5F7FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172B4D"
+font = "sans serif"
+chartCategoricalColors = ["#2563EB", "#0F9F95", "#60A5FA", "#14B8A6", "#7C3AED", "#F59E0B"]
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"

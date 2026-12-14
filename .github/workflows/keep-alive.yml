@@ -1,0 +1,14 @@
+name: Keep Render Service Warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping PlaceTrends /_stcore/health
+        run: |
+          curl -fsS -m 30 https://place-trends.onrender.com/_stcore/health || echo "Ping attempted (cold start may take ~50s)"

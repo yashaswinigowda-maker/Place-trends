@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import logging
 import math
 import sys
 from pathlib import Path
@@ -10,6 +11,13 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+
+logging.basicConfig(
+    stream=sys.stdout,
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+logger = logging.getLogger("placetrends")
 
 BASE_DIR = Path(__file__).resolve().parent
 SRC_DIR = BASE_DIR / "src"
@@ -33,7 +41,7 @@ from analytics import (  # noqa: E402
     what_if_simulation,
     year_over_year_growth,
 )
-from ui_theme import HERO_AI_SVG, LUCIDE_ICONS, get_theme_css, render_kpi_card  # noqa: E402
+from ui_theme import CHART_PALETTE, HERO_AI_SVG, LUCIDE_ICONS, get_theme_css, render_kpi_card  # noqa: E402
 
 st.set_page_config(
     page_title="PlaceTrends – Enterprise Placement Intelligence",
@@ -67,12 +75,18 @@ FOLLOWUP_SUGGESTIONS = [
     "Which branches did IBM recruit from?",
 ]
 
-PALETTE = ["#4F46E5", "#2563EB", "#64748B", "#0EA5E9", "#10B981", "#94A3B8"]
+PALETTE = CHART_PALETTE
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner="Waking up the server & loading placement dataset...")
 def load_dataset() -> pd.DataFrame:
-    return pd.read_csv(BASE_DIR / "data" / "processed" / "processed_placements.csv")
+    csv_path = BASE_DIR / "data" / "processed" / "processed_placements.csv"
+    if not csv_path.exists():
+        logger.error("Required dataset missing at %s", csv_path)
+        raise FileNotFoundError(f"Required placement dataset not found: {csv_path}")
+    df = pd.read_csv(csv_path)
+    logger.info("Loaded %d placement records from %s", len(df), csv_path.name)
+    return df
 
 
 # ---- Safe Pre-Widget Callbacks ----
@@ -126,8 +140,8 @@ def _cancel_clear_chat() -> None:
 
 def _style_fig(fig: go.Figure, dark_mode: bool, height: int = 310) -> go.Figure:
     template = "plotly_dark" if dark_mode else "plotly_white"
-    text_color = "#F8FAFC" if dark_mode else "#0F172A"
-    grid_color = "rgba(148, 163, 184, 0.16)"
+    text_color = "#E8ECF6" if dark_mode else "#0F172A"
+    grid_color = "rgba(148, 160, 188, 0.16)"
     fig.update_layout(
         template=template,
         height=height,
@@ -219,14 +233,16 @@ def render_overview(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict
         stu_cnt = int(row["unique_students"].iloc[0]) if not row.empty else 0
         co_cnt = int(row["unique_companies"].iloc[0]) if not row.empty else 0
         pct_chg = row["pct_change"].iloc[0] if not row.empty else None
-        badge = "In Progress" if yr == "2025–26" else (f"{pct_chg:+.1f}% YoY" if pd.notna(pct_chg) else "Baseline")
+        delta_val = float(pct_chg) if (yr != "2025–26" and pd.notna(pct_chg)) else None
+        badge = "In Progress" if yr == "2025–26" else ("Baseline" if delta_val is None else "YoY")
         render_kpi_card(
             yr_cols[idx],
             "calendar",
-            "#4F46E5",
+            CHART_PALETTE[0],
             f"AY {yr}",
             f"{rec_cnt:,}",
             f"{stu_cnt} students · {co_cnt} cos · {badge}",
+            delta_pct=delta_val,
         )
         yr_cols[idx].button(f"Inspect {yr}", key=f"open_yr_{yr}", use_container_width=True, on_click=_open_year_insights, args=(yr,))
 
@@ -235,10 +251,10 @@ def render_overview(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict
     rec_spark = yoy["records"].tolist() if len(yoy) >= 2 else None
     comp_spark = yoy["unique_companies"].tolist() if len(yoy) >= 2 else None
     k1, k2, k3, k4 = st.columns(4)
-    render_kpi_card(k1, "records", "#4F46E5", "Placement Records", f"{kpis['total_records']:,}", f"{kpis['unique_students']:,} unique students", rec_spark)
-    render_kpi_card(k2, "building", "#2563EB", "Recruiting Companies", f"{kpis['unique_companies']:,}", f"{len(kpis['continuous_recruiters'])} continuous (4/4)", comp_spark)
-    render_kpi_card(k3, "layers", "#4F46E5", "Departments Covered", kpis["branches_count"], f"{len(kpis['new_recruiters_2025_26'])} new in 2025–26")
-    render_kpi_card(k4, "award", "#64748B", "Package Data", "N/A", "CTC not in source PDFs")
+    render_kpi_card(k1, "records", CHART_PALETTE[0], "Placement Records", f"{kpis['total_records']:,}", f"{kpis['unique_students']:,} unique students", rec_spark)
+    render_kpi_card(k2, "building", CHART_PALETTE[1], "Recruiting Companies", f"{kpis['unique_companies']:,}", f"{len(kpis['continuous_recruiters'])} continuous (4/4)", comp_spark)
+    render_kpi_card(k3, "layers", CHART_PALETTE[2], "Departments Covered", kpis["branches_count"], f"{len(kpis['new_recruiters_2025_26'])} new in 2025–26")
+    render_kpi_card(k4, "award", CHART_PALETTE[5], "Package Data", "N/A", "CTC not in source PDFs")
 
     st.markdown("#### Quick Analytics")
     qa = [

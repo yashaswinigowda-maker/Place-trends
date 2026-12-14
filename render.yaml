@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: place-trends
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    # Set autoDeploy to false if you trigger deploys exclusively via .github/workflows/deploy.yml + RENDER_DEPLOY_HOOK_URL
+    autoDeploy: true
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_TEMPERATURE
+        value: "0.2"
+      - key: GROQ_MAX_TOKENS
+        value: "500"
+      - key: FASTEMBED_CACHE_PATH
+        value: /tmp/fastembed_cache

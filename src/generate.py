@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 from groq import Groq
-from guardrails import check_input_guardrails, check_output_guardrails
-from retrieve import get_dataframe, retrieve
+
+try:
+    from src.guardrails import check_input_guardrails, check_output_guardrails
+    from src.retrieve import get_dataframe, retrieve
+except ImportError:
+    from guardrails import check_input_guardrails, check_output_guardrails
+    from retrieve import get_dataframe, retrieve
+
+logger = logging.getLogger("placetrends.generate")
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
