@@ -6,6 +6,24 @@ import html
 
 CHART_PALETTE = ["#4F46E5", "#0EA5E9", "#14B8A6", "#F59E0B", "#EC4899", "#64748B"]
 
+BRANCH_COLOR_MAP = {
+    "CSE": "#4F46E5",
+    "CSE-AI": "#6366F1",
+    "ISE": "#0EA5E9",
+    "IT": "#0EA5E9",
+    "ECE": "#14B8A6",
+    "EEE": "#F59E0B",
+    "MECH": "#64748B",
+    "CIVIL": "#8B5CF6",
+    "MBA": "#3B82F6",
+    "MCA": "#06B6D4",
+    "AI": "#10B981",
+    "DS": "#EC4899",
+    "CSBS": "#94A3B8",
+    "BCA": "#475569",
+    "Unknown": "#CBD5E1",
+}
+
 LUCIDE_ICONS = {
     "logo": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
     "records": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
