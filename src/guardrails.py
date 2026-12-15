@@ -21,6 +21,8 @@ PLACEMENT_KEYWORDS = {
     "recruited", "recruit", "hired", "hire", "hiring", "branch", "branches", "department",
     "student", "students", "year", "years", "trend", "trends", "compare", "comparison",
     "top", "continuous", "new", "newly", "visited", "summary", "stats", "statistics",
+    "draft", "invite", "invitation", "outreach", "forecast", "projection", "retention",
+    "loyal", "lapsed", "decline", "drop", "action",
     "cse", "ise", "it", "ece", "eee", "mech", "mechanical", "civil", "mba", "mca", "bca",
     "ai", "ds", "csbs", "2022", "2023", "2024", "2025", "2026",
 }

@@ -51,7 +51,7 @@ st.set_page_config(
 NAV_GROUPS = [
     ("Analytics", ["Overview", "Year-wise Placements", "Branch-wise Placements"]),
     ("Recruiters", ["Recruiters (Company)", "Top 10 Recruiters", "Continuous & New Recruiters"]),
-    ("Assistant & Data", ["Ask PlaceTrends (AI Assistant)", "Records & Reports"]),
+    ("Copilot & Data", ["Placement Copilot", "Ask PlaceTrends (AI Assistant)", "Records & Reports"]),
 ]
 
 NAV_SECTIONS = [sec for _, secs in NAV_GROUPS for sec in secs]
@@ -186,11 +186,17 @@ def render_topbar(df: pd.DataFrame, nav: str) -> bool:
         yr_opts = ["ALL"] + sorted(df["academic_year"].dropna().unique().tolist())
         st.selectbox("Academic Year (AY)", yr_opts, key="top_year_pick", on_change=_on_top_year_change, label_visibility="collapsed")
     with c4:
-        with st.popover("Status", use_container_width=True):
-            st.markdown("**Placement Cell Dataset**")
-            st.write(f"- `{len(df):,}` verified placement offers")
-            st.write("- `4` official PDFs (`39` pages)")
-            st.write("- **AY 2025–26 is in progress**")
+        with st.popover("Alerts", use_container_width=True):
+            from agents.retention import get_top_at_risk
+            from agents.rootcause import detect_yoy_anomalies
+
+            at_risk_cnt = len(get_top_at_risk(df, limit=50))
+            anom = detect_yoy_anomalies(df, threshold_pct=20.0)
+            st.markdown("**Placement Cell Alerts**")
+            st.write(f"- `{at_risk_cnt}` recruiters flagged **At Risk**")
+            for _, ar in anom[anom["exceeds_threshold"]].iterrows():
+                st.write(f"- Large change in **AY {ar['to_year']}**: `{ar['pct_change']:+.1f}%` ({ar['delta']:+d} offers)")
+            st.write(f"- `{len(df):,}` verified offers · **AY 2025–26 is in progress**")
     with c5:
         dark_mode = st.toggle("Dark mode", key="dark_mode")
     with c6:
@@ -497,7 +503,18 @@ def render_ai_assistant(
                 )
 
     last_res = st.session_state.get("last_result")
+    voice_summary = last_res["answer"] if last_res else ""
+    from voice_assistant import render_voice_controls
+
+    render_voice_controls(summary_to_read=voice_summary, widget_id="ai_voice_widget")
+
     if last_res:
+        if last_res.get("badge"):
+            st.success(f"{last_res['badge']} · Intent: `{last_res.get('intent', 'rag')}`")
+        if last_res.get("agent_trace"):
+            with st.expander("Agent Trace", expanded=False):
+                for step in last_res["agent_trace"]:
+                    st.write(f"- {step}")
         if last_res.get("status") == "llm_error":
             st.error(last_res["answer"])
             if st.session_state.get("last_query_sent"):
@@ -527,9 +544,9 @@ def render_ai_assistant(
         st.session_state["pending_ai_prompt"] = ""
         st.session_state["last_query_sent"] = active_query
         with st.spinner("Waking up retrieval & analysing placement records..."):
-            from generate import generate_insights
+            from agents.router import route_query
 
-            res = generate_insights(
+            res = route_query(
                 query=active_query,
                 ui_year=ui_year,
                 ui_branch=ui_branch,
@@ -537,11 +554,159 @@ def render_ai_assistant(
                 chat_history=st.session_state["chat_history"],
             )
             ev_ids = [r["chunk_id"] for r in res.get("retrieved", {}).get("results", [])[:2]]
-            citation = f"Source: processed_placements.csv · {', '.join(ev_ids)}" if ev_ids else "Source: processed_placements.csv"
+            citation = f"Source: processed_placements.csv · {', '.join(ev_ids)}" if ev_ids else f"Source: {res.get('badge', 'Verified against dataset')}"
             st.session_state["last_result"] = res
             st.session_state["chat_history"].append({"role": "user", "content": active_query})
             st.session_state["chat_history"].append({"role": "assistant", "content": res["answer"], "citation": citation})
             st.rerun()
+
+
+def render_placement_copilot(filtered_df: pd.DataFrame, full_df: pd.DataFrame, dark_mode: bool) -> None:
+    _page_header(
+        "Placement Copilot",
+        "AI-assisted retention scoring, root-cause drill-down, 3-method forecast ranges, action plans, and outreach drafts.",
+    )
+    from agents.forecast import compute_trend_forecast
+    from agents.retention import build_action_plan, compute_recruiter_health, draft_outreach_email, get_top_at_risk
+    from agents.rootcause import analyze_yoy_root_cause
+    from voice_assistant import render_voice_controls
+
+    render_voice_controls(summary_to_read="Placement Copilot ready. Ask about at-risk recruiters, AY 2023-24 drop, or next year projection.", widget_id="copilot_voice")
+
+    t1, t2, t3, t4, t5 = st.tabs(["Recruiter Health", "Root-Cause Analysis", "Forecast", "Action Plan", "Draft Outreach"])
+
+    with t1:
+        health = compute_recruiter_health(filtered_df)
+        if health.empty:
+            st.warning("Not available in the dataset for the active filters.")
+        else:
+            st.caption(f"Formula: {health['formula'].iloc[0]}")
+            counts = health["status"].value_counts().to_dict()
+            s1, s2, s3, s4 = st.columns(4)
+            render_kpi_card(s1, "award", CHART_PALETTE[2], "Loyal", counts.get("Loyal", 0), "All 4 AY or 3+ AY")
+            render_kpi_card(s2, "layers", CHART_PALETTE[3], "At Risk", counts.get("At Risk", 0), "Missing in 2025–26 or declining")
+            render_kpi_card(s3, "building", CHART_PALETTE[5], "Lapsed", counts.get("Lapsed", 0), "Absent in 2024–26")
+            render_kpi_card(s4, "sparkles", CHART_PALETTE[1], "New (2025–26)", counts.get("New", 0), "AY 2025–26 is in progress")
+
+            st.subheader("Top 10 At-Risk Recruiters")
+            at_risk = get_top_at_risk(filtered_df, limit=10)
+            if at_risk.empty:
+                st.info("No At-Risk recruiters in the active filter scope.")
+            else:
+                st.dataframe(
+                    at_risk[["company_name", "status", "health_score", "total_offers", "branches_hired", "reason"]],
+                    column_config={"health_score": st.column_config.ProgressColumn("Health (0-100)", min_value=0, max_value=100, format="%.1f")},
+                    use_container_width=True,
+                    hide_index=True,
+                )
+
+            st.subheader("Recruiter Detail Timeline")
+            sel_co = st.selectbox("Select recruiter to inspect", health["company_name"].tolist(), key="cop_co_sel")
+            co_row = health[health["company_name"] == sel_co].iloc[0]
+            yr_df = pd.DataFrame(
+                {
+                    "Academic Year": ["2022–23", "2023–24", "2024–25", "2025–26 (in progress)"],
+                    "Offers": [co_row["2022–23"], co_row["2023–24"], co_row["2024–25"], co_row["2025–26 (in progress)"]],
+                }
+            )
+            fig_tl = px.bar(yr_df, x="Academic Year", y="Offers", text="Offers", color_discrete_sequence=[CHART_PALETTE[0]], title=f"{sel_co} ({co_row['status']} · Health {co_row['health_score']}/100)")
+            fig_tl.update_traces(textposition="outside")
+            _plot(fig_tl, dark_mode, co_row["reason"])
+
+    with t2:
+        thresh = st.slider("YoY Change Threshold (%)", min_value=5, max_value=50, value=20, step=5)
+        target_yr = st.selectbox("Target Academic Year", ["2023–24", "2024–25", "2025–26"], index=0)
+        rc = analyze_yoy_root_cause(full_df, target_year=target_yr, threshold_pct=float(thresh))
+        if not rc["available"]:
+            st.warning(rc["message"])
+        else:
+            st.info(rc["explanation"])
+            br_c = rc["branch_contributors"]
+            if not br_c.empty:
+                fig_wf = go.Figure(
+                    go.Waterfall(
+                        name="Offers",
+                        orientation="v",
+                        measure=["absolute"] + ["relative"] * len(br_c) + ["total"],
+                        x=[rc["from_year"]] + br_c["branch"].tolist() + [rc["to_year"]],
+                        y=[rc["from_offers"]] + br_c["offers_delta"].tolist() + [rc["to_offers"]],
+                        connector={"line": {"color": CHART_PALETTE[5]}},
+                    )
+                )
+                fig_wf.update_layout(title=f"Branch Contribution Waterfall: {rc['from_year']} to {rc['to_year']} ({rc['pct_change']:+.1f}%)")
+                _plot(fig_wf, dark_mode, "Correlated branch-level offer changes in the dataset.")
+            c1, c2 = st.columns(2)
+            with c1:
+                st.markdown("**Branch Contributors**")
+                st.dataframe(br_c, use_container_width=True, hide_index=True)
+            with c2:
+                st.markdown("**Top Recruiter Contributors**")
+                st.dataframe(rc["company_contributors"].head(15), use_container_width=True, hide_index=True)
+
+    with t3:
+        br_opts = ["ALL"] + sorted(full_df["branch"].dropna().unique().tolist())
+        fc_br = st.selectbox("Projection Scope (Branch)", br_opts, index=0, key="cop_fc_br")
+        fc = compute_trend_forecast(full_df, branch=fc_br)
+        st.warning(fc["notice"])
+        if not fc["available"]:
+            st.info(fc["message"])
+        else:
+            f1, f2, f3 = st.columns(3)
+            render_kpi_card(f1, "layers", CHART_PALETTE[5], "Low Projection", fc["low"], "Conservative bound")
+            render_kpi_card(f2, "award", CHART_PALETTE[0], "Middle Projection", fc["middle"], "Median across 3 methods")
+            render_kpi_card(f3, "sparkles", CHART_PALETTE[2], "High Projection", fc["high"], "Upper bound")
+
+            # Fan chart: Complete history + hatched 2025-26 (in progress) + projection band
+            fig_fan = go.Figure()
+            fig_fan.add_trace(go.Bar(x=fc["complete_years"], y=fc["complete_counts"], name="Complete Years", marker_color=CHART_PALETTE[0]))
+            fig_fan.add_trace(
+                go.Bar(
+                    x=[f"{fc['in_progress_year']} (in progress)"],
+                    y=[fc["in_progress_offers"]],
+                    name="In Progress (Excluded)",
+                    marker=dict(color=CHART_PALETTE[3], pattern_shape="/"),
+                )
+            )
+            fig_fan.add_trace(
+                go.Scatter(
+                    x=["Next Complete AY", "Next Complete AY", "Next Complete AY"],
+                    y=[fc["low"], fc["middle"], fc["high"]],
+                    mode="markers+text",
+                    text=[f"Low {fc['low']}", f"Mid {fc['middle']}", f"High {fc['high']}"],
+                    textposition="middle right",
+                    name="Projection Range",
+                    marker=dict(size=10, color=CHART_PALETTE[2]),
+                )
+            )
+            fig_fan.update_layout(title=f"Projection Fan Chart ({fc['branch']})")
+            _plot(fig_fan, dark_mode, "Fitted on complete years only; AY 2025–26 is in progress and excluded.")
+
+            c1, c2 = st.columns(2)
+            with c1:
+                st.markdown("**Method Table**")
+                st.dataframe(fc["methods_table"], use_container_width=True, hide_index=True)
+            with c2:
+                st.markdown("**Branch Projections**")
+                st.dataframe(fc["branch_projections"], use_container_width=True, hide_index=True)
+
+    with t4:
+        st.subheader("This Month's Action Plan")
+        for item in build_action_plan(full_df):
+            st.markdown(
+                f'<div class="pt-insight"><strong>{item["priority"]}</strong> — {html.escape(item["action"])}'
+                f'<div><span class="pt-citation">{html.escape(item["citation"])}</span></div></div>',
+                unsafe_allow_html=True,
+            )
+
+    with t5:
+        co_list = sorted(full_df["company_name"].dropna().unique().tolist())
+        sel_out = st.selectbox("Select Recruiter for Outreach Draft", co_list, index=0, key="cop_out_co")
+        draft_res = draft_outreach_email(full_df, sel_out)
+        if draft_res["found"]:
+            st.caption("Draft only - review before sending. PlaceTrends never sends emails automatically.")
+            st.code(draft_res["draft"], language="text")
+        else:
+            st.warning(draft_res["draft"])
 
 
 def render_records_and_reports(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict) -> None:
@@ -702,6 +867,8 @@ def main() -> None:
         render_top10_recruiters(filtered_df, dark_mode)
     elif nav == "Continuous & New Recruiters":
         render_continuous_and_new(filtered_df)
+    elif nav == "Placement Copilot":
+        render_placement_copilot(filtered_df, df, dark_mode)
     elif nav == "Ask PlaceTrends (AI Assistant)":
         render_ai_assistant(sel_years, sel_branches, sel_companies, dark_mode)
     elif nav == "Records & Reports":
