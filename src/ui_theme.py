@@ -481,37 +481,37 @@ div[data-testid="stDataFrame"] {{
     }}
 }}
 /* Dark-Gradient Glassmorphism Theme (Midnight Navy + Royal Purple + Electric Blue) */
-[data-testid="stSidebar"] { display: none !important; }
-[data-testid="stAppViewContainer"], .stApp {
+[data-testid="stSidebar"] {{ display: none !important; }}
+[data-testid="stAppViewContainer"], .stApp {{
   background: radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.22), transparent 36%),
               radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.16), transparent 34%),
               radial-gradient(circle at 52% 90%, rgba(236, 72, 153, 0.14), transparent 40%),
               linear-gradient(135deg, #10112B 0%, #211044 38%, #39206B 72%, #172554 100%) !important;
   color: #F8FAFC !important;
-}
-.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp span, .stApp label, .stApp li {
+}}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp span, .stApp label, .stApp li {{
   color: #F8FAFC;
-}
-.pt-page-head, .pt-kpi, .pt-insight, [data-testid="stMetric"], div[data-testid="stVerticalBlockBorderWrapper"] {
+}}
+.pt-page-head, .pt-kpi, .pt-insight, [data-testid="stMetric"], div[data-testid="stVerticalBlockBorderWrapper"] {{
   background: rgba(16, 20, 56, 0.72) !important;
   backdrop-filter: blur(12px);
   border: 1px solid rgba(139, 92, 246, 0.35) !important;
   border-radius: 16px !important;
   box-shadow: 0 10px 30px rgba(8, 10, 30, 0.45) !important;
-}
-.pt-kpi:hover, .pt-insight:hover {
+}}
+.pt-kpi:hover, .pt-insight:hover {{
   border-color: rgba(6, 182, 212, 0.65) !important;
   transform: translateY(-2px);
   transition: all 0.2s ease;
-}
-.pt-kpi-label, .pt-kpi-sub, .stCaption, small { color: #CBD5E1 !important; }
-.pt-kpi-val { color: #FFFFFF !important; }
-.stButton > button[kind="primary"] {
+}}
+.pt-kpi-label, .pt-kpi-sub, .stCaption, small {{ color: #CBD5E1 !important; }}
+.pt-kpi-val {{ color: #FFFFFF !important; }}
+.stButton > button[kind="primary"] {{
   background: linear-gradient(135deg, #8B5CF6, #3B82F6) !important;
   color: #FFFFFF !important;
   border: none !important;
   border-radius: 10px !important;
-}
+}}
 </style>
 """
 
