@@ -195,25 +195,29 @@ def route_query(
 
     if intent == "salary":
         from analytics import branch_salary_summary, company_salary_summary, compute_salary_kpis
-        skpis = compute_salary_kpis(df)
+        from pathlib import Path
+        demo_csv = Path(__file__).resolve().parents[1] / "data" / "processed" / "processed_placements_with_demo_salary.csv"
+        sal_df = pd.read_csv(demo_csv) if demo_csv.exists() else df
+        skpis = compute_salary_kpis(sal_df)
         ver = skpis["verified"]
         syn = skpis["synthetic"]
-        bsal = branch_salary_summary(df, "Synthetic")
-        csal = company_salary_summary(df, "Synthetic")
+        bsal = branch_salary_summary(sal_df, "Synthetic")
+        csal = company_salary_summary(sal_df, "Synthetic")
         branch_lines = "\n".join(
-            f"- {r['Branch']}: Avg {r['Avg_LPA']} LPA (Range {r['Min_LPA']}–{r['Max_LPA']} LPA, {r['Records']} records)"
+            f"- {r['Branch']}: Avg ₹{r['Avg_LPA']} LPA (Range ₹{r['Min_LPA']}–₹{r['Max_LPA']} LPA, {r['Records']} records)"
             for _, r in bsal.head(6).iterrows()
         )
         comp_lines = "\n".join(
-            f"- {r['Company']}: Avg {r['Avg_LPA']} LPA (Max {r['Max_LPA']} LPA, {r['Records']} records)"
+            f"- {r['Company']}: Avg ₹{r['Avg_LPA']} LPA (Max ₹{r['Max_LPA']} LPA, {r['Records']} records)"
             for _, r in csal.head(5).iterrows()
         )
         raw_ans = (
+            f"These figures are based on synthetic demonstration salary data and are not actual company salary packages.\n\n"
             f"**Salary Data Classification:** Verified salary records: {ver['count']}. "
-            f"**Synthetic Salary Data** (randomly generated 2.00–20.00 LPA for demonstration only, not actual MIT Mysore packages): "
-            f"{syn['count']} records — Avg {syn['avg_lpa']} LPA, Highest {syn['max_lpa']} LPA, Lowest {syn['min_lpa']} LPA.\n\n"
-            f"**Branch-wise Average (Synthetic):**\n{branch_lines}\n\n"
-            f"**Top Companies by Average (Synthetic):**\n{comp_lines}"
+            f"**Synthetic Demo Data** (randomly generated ₹2.50–₹15.00 LPA): "
+            f"{syn['count']} records — Avg ₹{syn['avg_lpa']} LPA, Highest ₹{syn['max_lpa']} LPA, Lowest ₹{syn['min_lpa']} LPA.\n\n"
+            f"**Branch-wise Average (Synthetic Demo):**\n{branch_lines}\n\n"
+            f"**Top Companies by Average (Synthetic Demo):**\n{comp_lines}"
         )
         verified = Verifier.verify_response(raw_ans, df)
         return {

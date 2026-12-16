@@ -469,14 +469,21 @@ th,td{{border:1px solid #CBD5E1;padding:8px 10px;text-align:left;}} th{{backgrou
 # ---------------------------------------------------------------------------
 # Salary Analytics (Verified vs Synthetic strictly separated)
 # ---------------------------------------------------------------------------
-def _salary_col(salary_type: str) -> str:
-    return "Verified_Salary_LPA" if str(salary_type).lower() == "verified" else "Synthetic_Salary_LPA"
+def _salary_col(salary_type: str, df: pd.DataFrame | None = None) -> str:
+    if str(salary_type).lower() == "verified":
+        return "Verified_Salary_LPA"
+    if df is not None and "synthetic_salary_lpa" in df.columns:
+        return "synthetic_salary_lpa"
+    if df is not None and "Synthetic_Salary_LPA" in df.columns:
+        return "Synthetic_Salary_LPA"
+    return "synthetic_salary_lpa"
 
 
 def compute_salary_kpis(df: pd.DataFrame) -> dict:
     """Compute separate KPIs for Verified and Synthetic salary columns."""
     out: dict[str, dict] = {}
-    for label, col in [("verified", "Verified_Salary_LPA"), ("synthetic", "Synthetic_Salary_LPA")]:
+    syn_col = _salary_col("synthetic", df)
+    for label, col in [("verified", "Verified_Salary_LPA"), ("synthetic", syn_col)]:
         if col in df.columns:
             s = pd.to_numeric(df[col], errors="coerce").dropna()
         else:
@@ -495,7 +502,7 @@ def compute_salary_kpis(df: pd.DataFrame) -> dict:
 
 def branch_salary_summary(df: pd.DataFrame, salary_type: str = "Synthetic") -> pd.DataFrame:
     """Return branch-wise salary statistics for the chosen salary type."""
-    col = _salary_col(salary_type)
+    col = _salary_col(salary_type, df)
     if df.empty or col not in df.columns or "branch" not in df.columns:
         return pd.DataFrame(columns=["Branch", "Records", "Avg_LPA", "Max_LPA", "Min_LPA", "Salary_Type"])
     work = df.copy()
@@ -517,7 +524,7 @@ def branch_salary_summary(df: pd.DataFrame, salary_type: str = "Synthetic") -> p
 
 def company_salary_summary(df: pd.DataFrame, salary_type: str = "Synthetic") -> pd.DataFrame:
     """Return company-wise salary statistics for the chosen salary type."""
-    col = _salary_col(salary_type)
+    col = _salary_col(salary_type, df)
     if df.empty or col not in df.columns or "company_name" not in df.columns:
         return pd.DataFrame(columns=["Company", "Records", "Avg_LPA", "Max_LPA", "Min_LPA", "Salary_Type"])
     work = df.copy()
@@ -539,7 +546,7 @@ def company_salary_summary(df: pd.DataFrame, salary_type: str = "Synthetic") -> 
 
 def year_salary_trends(df: pd.DataFrame, salary_type: str = "Synthetic") -> pd.DataFrame:
     """Return academic-year salary trends for the chosen salary type."""
-    col = _salary_col(salary_type)
+    col = _salary_col(salary_type, df)
     if df.empty or col not in df.columns or "academic_year" not in df.columns:
         return pd.DataFrame(columns=["Academic_Year", "Records", "Avg_LPA", "Max_LPA", "Min_LPA", "Salary_Type"])
     work = df.copy()

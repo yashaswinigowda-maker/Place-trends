@@ -142,6 +142,7 @@ This implementation plan is derived from [problemStatement.md](file:///c:/Users/
   - Add the required footer: `"PlaceTrends – AI-Powered College Placement Analytics Assistant. Insights are generated exclusively from the supplied college placement dataset."`
   - Provide Overview, Placement Analytics, Department Analysis, Company Insights, Salary Trends, Placement Records, and Ask PlaceTrends views with a consistent responsive layout.
   - Show salary and placement-rate metrics as unavailable when the processed records do not supply salary values or an eligible-student denominator.
+  - Connect the Google Stitch `UI/index.html` frontend via a lightweight Python HTTP server (`server.py`, binding `0.0.0.0:$PORT`) with `GET /`, `GET /health`, and `POST /api/ask` routed through `agents/router.py` without changing the Stitch design.
 - **Exit Criteria:**
   - The Streamlit app runs locally, renders all required UI elements, and updates charts, tables, and AI insights cleanly on user interaction.
 

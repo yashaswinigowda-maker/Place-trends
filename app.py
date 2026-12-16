@@ -49,13 +49,11 @@ st.set_page_config(
     page_title="PlaceTrends · College Placement Analytics",
     page_icon="chart_with_upwards_trend",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 NAV_GROUPS = [
-    ("Explore", ["Home", "Dashboard", "Placement Analytics"]),
-    ("Insights", ["Branch Insights", "Company Insights", "Salary Insights"]),
-    ("Assistant & Data", ["AI Placement Assistant", "Reports", "About PlaceTrends"]),
+    ("Main", ["Overview", "Placement Analytics", "Recruiter Insights", "Branch Analytics", "Salary Analytics", "AI Assistant", "Dataset Records"]),
 ]
 
 NAV_SECTIONS = [sec for _, secs in NAV_GROUPS for sec in secs]
@@ -976,32 +974,32 @@ def main() -> None:
 
     kpis = compute_kpis(filtered_df, df)
 
-    if nav == "Home":
-        render_home(filtered_df, df, kpis)
-    elif nav == "Dashboard":
+    if nav == "Overview":
         render_overview(filtered_df, df, kpis, dark_mode)
     elif nav == "Placement Analytics":
         render_year_placements(filtered_df, dark_mode)
-    elif nav == "Branch Insights":
-        render_branch_placements(filtered_df, dark_mode)
-    elif nav == "Company Insights":
+    elif nav == "Recruiter Insights":
         render_recruiters_company(filtered_df, dark_mode)
         st.divider()
         render_top10_recruiters(filtered_df, dark_mode)
         st.divider()
         render_continuous_and_new(filtered_df)
-    elif nav == "Salary Insights":
-        render_salary_insights(filtered_df, dark_mode)
-    elif nav == "AI Placement Assistant":
+    elif nav == "Branch Analytics":
+        render_branch_placements(filtered_df, dark_mode)
+    elif nav == "Salary Analytics":
+        demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
+        sal_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
+        render_salary_insights(sal_df, dark_mode)
+    elif nav == "AI Assistant":
         tab_chat, tab_copilot = st.tabs(["Ask PlaceTrends (AI Chat)", "Copilot Tools (Retention, Root-Cause & Forecast)"])
         with tab_chat:
             render_ai_assistant(sel_years, sel_branches, sel_companies, dark_mode)
         with tab_copilot:
             render_placement_copilot(filtered_df, df, dark_mode)
-    elif nav == "Reports":
-        render_records_and_reports(filtered_df, df, kpis)
-    elif nav == "About PlaceTrends":
-        render_about()
+    elif nav == "Dataset Records":
+        demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
+        rec_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
+        render_records_and_reports(rec_df, df, kpis)
 
     st.divider()
     st.caption(
