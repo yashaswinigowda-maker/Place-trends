@@ -480,34 +480,31 @@ div[data-testid="stDataFrame"] {{
         font-size: 22px !important;
     }}
 }}
-/* Dark-Gradient Glassmorphism Theme (Midnight Navy + Royal Purple + Electric Blue) */
+/* Midnight Aurora (Dark) vs Aurora Bloom (Light) */
 [data-testid="stSidebar"] {{ display: none !important; }}
 [data-testid="stAppViewContainer"], .stApp {{
-  background: radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.22), transparent 36%),
-              radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.16), transparent 34%),
-              radial-gradient(circle at 52% 90%, rgba(236, 72, 153, 0.14), transparent 40%),
-              linear-gradient(135deg, #10112B 0%, #211044 38%, #39206B 72%, #172554 100%) !important;
-  color: #F8FAFC !important;
+  background: {"radial-gradient(circle at 12% 10%, rgba(167, 139, 250, 0.22), transparent 36%), radial-gradient(circle at 88% 18%, rgba(34, 211, 238, 0.16), transparent 34%), linear-gradient(135deg, #101126 0%, #191936 45%, #211B42 100%)" if dark_mode else "radial-gradient(circle at 12% 10%, rgba(112, 71, 235, 0.10), transparent 36%), radial-gradient(circle at 88% 18%, rgba(52, 120, 246, 0.10), transparent 34%), linear-gradient(135deg, #F1EEFF 0%, #E8F1FF 52%, #FCEEFF 100%)"} !important;
+  color: {"#F8FAFC" if dark_mode else "#172554"} !important;
 }}
 .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp span, .stApp label, .stApp li {{
-  color: #F8FAFC;
+  color: {"#F8FAFC" if dark_mode else "#172554"};
 }}
 .pt-page-head, .pt-kpi, .pt-insight, [data-testid="stMetric"], div[data-testid="stVerticalBlockBorderWrapper"] {{
-  background: rgba(16, 20, 56, 0.72) !important;
+  background: {"rgba(37, 32, 68, 0.78)" if dark_mode else "rgba(255, 255, 255, 0.92)"} !important;
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(139, 92, 246, 0.35) !important;
+  border: 1px solid {"rgba(167, 139, 250, 0.35)" if dark_mode else "rgba(112, 71, 235, 0.20)"} !important;
   border-radius: 16px !important;
-  box-shadow: 0 10px 30px rgba(8, 10, 30, 0.45) !important;
+  box-shadow: {"0 10px 30px rgba(8, 10, 30, 0.45)" if dark_mode else "0 8px 24px rgba(112, 71, 235, 0.08)"} !important;
 }}
 .pt-kpi:hover, .pt-insight:hover {{
-  border-color: rgba(6, 182, 212, 0.65) !important;
+  border-color: {"rgba(34, 211, 238, 0.65)" if dark_mode else "rgba(112, 71, 235, 0.45)"} !important;
   transform: translateY(-2px);
   transition: all 0.2s ease;
 }}
-.pt-kpi-label, .pt-kpi-sub, .stCaption, small {{ color: #CBD5E1 !important; }}
-.pt-kpi-val {{ color: #FFFFFF !important; }}
+.pt-kpi-label, .pt-kpi-sub, .stCaption, small {{ color: {"#CBD5E1" if dark_mode else "#475569"} !important; }}
+.pt-kpi-val {{ color: {"#FFFFFF" if dark_mode else "#172554"} !important; }}
 .stButton > button[kind="primary"] {{
-  background: linear-gradient(135deg, #8B5CF6, #3B82F6) !important;
+  background: linear-gradient(135deg, #7047EB, #3478F6) !important;
   color: #FFFFFF !important;
   border: none !important;
   border-radius: 10px !important;
