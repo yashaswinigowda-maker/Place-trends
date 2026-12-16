@@ -464,3 +464,96 @@ th,td{{border:1px solid #CBD5E1;padding:8px 10px;text-align:left;}} th{{backgrou
 <h2>Top 15 Recruiting Companies</h2>{comp_html}
 <p><em>Note: Salary/CTC and total eligible-student denominators are not present in the source PDFs.</em></p>
 </body></html>"""
+
+
+# ---------------------------------------------------------------------------
+# Salary Analytics (Verified vs Synthetic strictly separated)
+# ---------------------------------------------------------------------------
+def _salary_col(salary_type: str) -> str:
+    return "Verified_Salary_LPA" if str(salary_type).lower() == "verified" else "Synthetic_Salary_LPA"
+
+
+def compute_salary_kpis(df: pd.DataFrame) -> dict:
+    """Compute separate KPIs for Verified and Synthetic salary columns."""
+    out: dict[str, dict] = {}
+    for label, col in [("verified", "Verified_Salary_LPA"), ("synthetic", "Synthetic_Salary_LPA")]:
+        if col in df.columns:
+            s = pd.to_numeric(df[col], errors="coerce").dropna()
+        else:
+            s = pd.Series(dtype=float)
+        if s.empty:
+            out[label] = {"count": 0, "avg_lpa": None, "max_lpa": None, "min_lpa": None}
+        else:
+            out[label] = {
+                "count": int(len(s)),
+                "avg_lpa": round(float(s.mean()), 2),
+                "max_lpa": round(float(s.max()), 2),
+                "min_lpa": round(float(s.min()), 2),
+            }
+    return out
+
+
+def branch_salary_summary(df: pd.DataFrame, salary_type: str = "Synthetic") -> pd.DataFrame:
+    """Return branch-wise salary statistics for the chosen salary type."""
+    col = _salary_col(salary_type)
+    if df.empty or col not in df.columns or "branch" not in df.columns:
+        return pd.DataFrame(columns=["Branch", "Records", "Avg_LPA", "Max_LPA", "Min_LPA", "Salary_Type"])
+    work = df.copy()
+    work[col] = pd.to_numeric(work[col], errors="coerce")
+    work = work.dropna(subset=[col, "branch"])
+    if work.empty:
+        return pd.DataFrame(columns=["Branch", "Records", "Avg_LPA", "Max_LPA", "Min_LPA", "Salary_Type"])
+    grp = (
+        work.groupby("branch")[col]
+        .agg(Records="count", Avg_LPA="mean", Max_LPA="max", Min_LPA="min")
+        .reset_index()
+        .rename(columns={"branch": "Branch"})
+    )
+    for c in ("Avg_LPA", "Max_LPA", "Min_LPA"):
+        grp[c] = grp[c].round(2)
+    grp["Salary_Type"] = "Verified" if col == "Verified_Salary_LPA" else "Synthetic"
+    return grp.sort_values("Avg_LPA", ascending=False).reset_index(drop=True)
+
+
+def company_salary_summary(df: pd.DataFrame, salary_type: str = "Synthetic") -> pd.DataFrame:
+    """Return company-wise salary statistics for the chosen salary type."""
+    col = _salary_col(salary_type)
+    if df.empty or col not in df.columns or "company_name" not in df.columns:
+        return pd.DataFrame(columns=["Company", "Records", "Avg_LPA", "Max_LPA", "Min_LPA", "Salary_Type"])
+    work = df.copy()
+    work[col] = pd.to_numeric(work[col], errors="coerce")
+    work = work.dropna(subset=[col, "company_name"])
+    if work.empty:
+        return pd.DataFrame(columns=["Company", "Records", "Avg_LPA", "Max_LPA", "Min_LPA", "Salary_Type"])
+    grp = (
+        work.groupby("company_name")[col]
+        .agg(Records="count", Avg_LPA="mean", Max_LPA="max", Min_LPA="min")
+        .reset_index()
+        .rename(columns={"company_name": "Company"})
+    )
+    for c in ("Avg_LPA", "Max_LPA", "Min_LPA"):
+        grp[c] = grp[c].round(2)
+    grp["Salary_Type"] = "Verified" if col == "Verified_Salary_LPA" else "Synthetic"
+    return grp.sort_values(["Avg_LPA", "Records"], ascending=[False, False]).reset_index(drop=True)
+
+
+def year_salary_trends(df: pd.DataFrame, salary_type: str = "Synthetic") -> pd.DataFrame:
+    """Return academic-year salary trends for the chosen salary type."""
+    col = _salary_col(salary_type)
+    if df.empty or col not in df.columns or "academic_year" not in df.columns:
+        return pd.DataFrame(columns=["Academic_Year", "Records", "Avg_LPA", "Max_LPA", "Min_LPA", "Salary_Type"])
+    work = df.copy()
+    work[col] = pd.to_numeric(work[col], errors="coerce")
+    work = work.dropna(subset=[col, "academic_year"])
+    if work.empty:
+        return pd.DataFrame(columns=["Academic_Year", "Records", "Avg_LPA", "Max_LPA", "Min_LPA", "Salary_Type"])
+    grp = (
+        work.groupby("academic_year")[col]
+        .agg(Records="count", Avg_LPA="mean", Max_LPA="max", Min_LPA="min")
+        .reset_index()
+        .rename(columns={"academic_year": "Academic_Year"})
+    )
+    for c in ("Avg_LPA", "Max_LPA", "Min_LPA"):
+        grp[c] = grp[c].round(2)
+    grp["Salary_Type"] = "Verified" if col == "Verified_Salary_LPA" else "Synthetic"
+    return grp.sort_values("Academic_Year").reset_index(drop=True)

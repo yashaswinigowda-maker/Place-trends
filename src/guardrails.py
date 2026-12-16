@@ -22,7 +22,7 @@ PLACEMENT_KEYWORDS = {
     "student", "students", "year", "years", "trend", "trends", "compare", "comparison",
     "top", "continuous", "new", "newly", "visited", "summary", "stats", "statistics",
     "draft", "invite", "invitation", "outreach", "forecast", "projection", "retention",
-    "loyal", "lapsed", "decline", "drop", "action",
+    "loyal", "lapsed", "decline", "drop", "action", "salary", "lpa", "package", "ctc", "pay",
     "cse", "ise", "it", "ece", "eee", "mech", "mechanical", "civil", "mba", "mca", "bca",
     "ai", "ds", "csbs", "2022", "2023", "2024", "2025", "2026",
 }

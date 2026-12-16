@@ -38,6 +38,10 @@ from analytics import (  # noqa: E402
     four_year_overview_metrics,
     generate_auto_insights,
     year_over_year_growth,
+    compute_salary_kpis,
+    branch_salary_summary,
+    company_salary_summary,
+    year_salary_trends,
 )
 from ui_theme import BRANCH_COLOR_MAP, CHART_PALETTE, HERO_AI_SVG, LUCIDE_ICONS, get_theme_css, render_kpi_card  # noqa: E402
 
@@ -49,22 +53,21 @@ st.set_page_config(
 )
 
 NAV_GROUPS = [
-    ("Analytics", ["Overview", "Year-wise Placements", "Branch-wise Placements"]),
-    ("Recruiters", ["Recruiters (Company)", "Top 10 Recruiters", "Continuous & New Recruiters"]),
-    ("Copilot & Data", ["Placement Copilot", "Ask PlaceTrends (AI Assistant)", "Records & Reports"]),
+    ("Explore", ["Home", "Dashboard", "Placement Analytics"]),
+    ("Insights", ["Branch Insights", "Company Insights", "Salary Insights"]),
+    ("Assistant & Data", ["AI Placement Assistant", "Reports", "About PlaceTrends"]),
 ]
 
 NAV_SECTIONS = [sec for _, secs in NAV_GROUPS for sec in secs]
 
 SUGGESTED_QUESTIONS = [
-    ("Trends", "Compare placements across all four academic years."),
-    ("Trends", "Which academic year recorded the highest offers?"),
-    ("Department", "Which department improved the most?"),
-    ("Department", "Which branches show a declining trend?"),
-    ("Recruiters", "Which recruiters visited continuously for four years?"),
-    ("Recruiters", "Which recruiters are new in AY 2025–26?"),
-    ("Department", "Compare CSE, ECE and MECH placements."),
-    ("Trends", "Give a complete four-year placement summary."),
+    ("Companies", "Which company recruited the most students?"),
+    ("Branches", "Which branch had the highest placements?"),
+    ("Companies", "Which companies recruited across all four years?"),
+    ("Companies", "Which companies are new this year?"),
+    ("Trends", "How have placements changed over the years?"),
+    ("Salary", "What is the average salary for CSE?"),
+    ("Salary", "Which companies have the highest reported salary?"),
 ]
 
 FOLLOWUP_SUGGESTIONS = [
@@ -709,6 +712,124 @@ def render_placement_copilot(filtered_df: pd.DataFrame, full_df: pd.DataFrame, d
             st.warning(draft_res["draft"])
 
 
+def render_home(df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict) -> None:
+    st.markdown(
+        '<div class="pt-page-head">'
+        '<h1>PlaceTrends · College Placement Analytics</h1>'
+        '<p>MIT Mysore · Training &amp; Placement Cell — Explore four years of verified placement records (AY 2022–23 to 2025–26) and salary insights.</p>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    c1, c2 = st.columns(2)
+    with c1:
+        st.button("Explore Placement Data", type="primary", use_container_width=True, key="home_explore_btn",
+                  on_click=_set_nav, args=("Dashboard",))
+    with c2:
+        st.button("Ask AI Assistant", use_container_width=True, key="home_ai_btn",
+                  on_click=_set_nav, args=("AI Placement Assistant",))
+
+    st.info(
+        "**Salary Data Notice:** Official MIT Mysore placement PDFs do not include salary packages. "
+        "Where verified salary is unavailable, **Synthetic Salary Data** (2.00–20.00 LPA) is generated for demonstration only and kept strictly separate from verified records."
+    )
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Total Placement Records", f"{kpis['total_records']:,}")
+    k2.metric("Recruiting Companies", f"{kpis['unique_companies']:,}")
+    k3.metric("Engineering Branches", f"{len(ALL_BRANCHES)}")
+    k4.metric("Academic Years Covered", f"{len(ALL_YEARS)} (2022–26)")
+
+    st.subheader("Quick Placement Preview")
+    for ins in generate_auto_insights(full_df)[:4]:
+        st.markdown(f"- {ins}")
+
+
+def render_salary_insights(df: pd.DataFrame, dark_mode: bool) -> None:
+    st.markdown(
+        '<div class="pt-page-head">'
+        '<h1>Salary Insights</h1>'
+        '<p>Compare average, highest, and lowest salary packages across branches, companies, and academic years.</p>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    sal_type = st.radio(
+        "Select Salary Data Type",
+        ["Synthetic", "Verified"],
+        horizontal=True,
+        key="sal_type_radio",
+        help="Verified and Synthetic salary statistics are always kept separate.",
+    )
+    if sal_type == "Synthetic":
+        st.warning(
+            "**Synthetic Salary Data** – These values are randomly generated (2.00–20.00 LPA) for demonstration and are **not** actual MIT Mysore placement packages."
+        )
+    else:
+        st.info("Showing **Verified Salary Data** from official placement records only.")
+
+    skpis = compute_salary_kpis(df)["verified" if sal_type == "Verified" else "synthetic"]
+    if skpis["count"] == 0:
+        st.info("No verified salary records are available in the current selection.")
+        return
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric(f"Average Salary ({sal_type})", f"{skpis['avg_lpa']:.2f} LPA")
+    c2.metric(f"Highest Salary ({sal_type})", f"{skpis['max_lpa']:.2f} LPA")
+    c3.metric(f"Lowest Salary ({sal_type})", f"{skpis['min_lpa']:.2f} LPA")
+    c4.metric("Records with Salary", f"{skpis['count']:,}")
+
+    col_a, col_b = st.columns(2)
+    with col_a:
+        bsal = branch_salary_summary(df, sal_type)
+        if not bsal.empty:
+            fig = px.bar(
+                bsal, x="Branch", y="Avg_LPA", color="Branch",
+                color_discrete_map=BRANCH_COLOR_MAP,
+                title=f"Branch-wise Average Salary ({sal_type} LPA)",
+                text="Avg_LPA",
+            )
+            fig.update_layout(showlegend=False)
+            st.plotly_chart(_style_fig(fig, dark_mode), use_container_width=True)
+    with col_b:
+        ysal = year_salary_trends(df, sal_type)
+        if not ysal.empty:
+            fig2 = px.line(
+                ysal, x="Academic_Year", y="Avg_LPA", markers=True,
+                title=f"Academic-Year Average Salary Trend ({sal_type} LPA)",
+            )
+            st.plotly_chart(_style_fig(fig2, dark_mode), use_container_width=True)
+
+    csal = company_salary_summary(df, sal_type)
+    if not csal.empty:
+        fig3 = px.bar(
+            csal.head(12), x="Avg_LPA", y="Company", orientation="h",
+            title=f"Top 12 Highest-Paying Companies ({sal_type} Avg LPA)",
+            text="Avg_LPA",
+        )
+        fig3.update_layout(yaxis={"categoryorder": "total ascending"})
+        st.plotly_chart(_style_fig(fig3, dark_mode), use_container_width=True)
+        st.dataframe(csal.head(25), use_container_width=True, hide_index=True)
+
+
+def render_about() -> None:
+    st.markdown(
+        '<div class="pt-page-head">'
+        '<h1>About PlaceTrends</h1>'
+        '<p>AI-Powered College Placement Analytics and Insights Assistant for MIT Mysore.</p>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        """
+        **PlaceTrends** transforms four years of official MIT Mysore placement PDFs (`2022–23` to `2025–26`) into an interactive analytics and AI assistant platform.
+
+        - **Verified Placement Records:** Extracted directly from official college placement PDFs (`1,561` records across `CSE`, `IT`, `ECE`, `EEE`, `MECH`, and `CIVIL`).
+        - **AY 2025–26 Status:** Clearly labeled as **in progress** and excluded from decline/trend-fit calculations.
+        - **Verified vs Synthetic Salary:** Official PDFs do not contain salary packages; synthetic salary values (`2.00–20.00 LPA`) are generated for demonstration only and kept strictly separate.
+        - **AI Assistant:** Grounded in deterministic Pandas calculations, ChromaDB retrieval, and Groq LLM explanations.
+        """
+    )
+
+
 def render_records_and_reports(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict) -> None:
     _page_header("Records & Reports", "Anonymized placement records, downloadable T&P Cell reports, and PDF extraction quality metrics.")
     tab1, tab2, tab3 = st.tabs(["Placement Records", "Reports & Exports", "Data Quality"])
@@ -846,7 +967,7 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    if filtered_df.empty and nav != "Ask PlaceTrends (AI Assistant)":
+    if filtered_df.empty and nav not in ("AI Placement Assistant", "Home", "About PlaceTrends"):
         st.warning("No placement records match the selected filters.")
         for note in diagnose_empty_filter(df, sel_years, sel_branches, sel_companies):
             st.write(f"- {note}")
@@ -855,24 +976,32 @@ def main() -> None:
 
     kpis = compute_kpis(filtered_df, df)
 
-    if nav == "Overview":
+    if nav == "Home":
+        render_home(filtered_df, df, kpis)
+    elif nav == "Dashboard":
         render_overview(filtered_df, df, kpis, dark_mode)
-    elif nav == "Year-wise Placements":
+    elif nav == "Placement Analytics":
         render_year_placements(filtered_df, dark_mode)
-    elif nav == "Branch-wise Placements":
+    elif nav == "Branch Insights":
         render_branch_placements(filtered_df, dark_mode)
-    elif nav == "Recruiters (Company)":
+    elif nav == "Company Insights":
         render_recruiters_company(filtered_df, dark_mode)
-    elif nav == "Top 10 Recruiters":
+        st.divider()
         render_top10_recruiters(filtered_df, dark_mode)
-    elif nav == "Continuous & New Recruiters":
+        st.divider()
         render_continuous_and_new(filtered_df)
-    elif nav == "Placement Copilot":
-        render_placement_copilot(filtered_df, df, dark_mode)
-    elif nav == "Ask PlaceTrends (AI Assistant)":
-        render_ai_assistant(sel_years, sel_branches, sel_companies, dark_mode)
-    elif nav == "Records & Reports":
+    elif nav == "Salary Insights":
+        render_salary_insights(filtered_df, dark_mode)
+    elif nav == "AI Placement Assistant":
+        tab_chat, tab_copilot = st.tabs(["Ask PlaceTrends (AI Chat)", "Copilot Tools (Retention, Root-Cause & Forecast)"])
+        with tab_chat:
+            render_ai_assistant(sel_years, sel_branches, sel_companies, dark_mode)
+        with tab_copilot:
+            render_placement_copilot(filtered_df, df, dark_mode)
+    elif nav == "Reports":
         render_records_and_reports(filtered_df, df, kpis)
+    elif nav == "About PlaceTrends":
+        render_about()
 
     st.divider()
     st.caption(

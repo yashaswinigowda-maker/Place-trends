@@ -28,6 +28,8 @@ def classify_intent(query: str) -> str:
         return "root-cause"
     if re.search(r"\b(forecast|project|projection|next\s+year|range|estimate)\b", q):
         return "forecast"
+    if re.search(r"\b(salary|lpa|package|ctc|highest[\s-]*paying|pay)\b", q):
+        return "salary"
     return "rag"
 
 
@@ -188,6 +190,39 @@ def route_query(
             "badge": verified["badge"],
             "agent_trace": trace + ["RetentionAgent: build_action_plan", "Verifier: approved"],
             "data": plan,
+            "retrieved": {"matched": True, "filters": {}, "stats": {"total_placements": len(df)}, "results": []},
+        }
+
+    if intent == "salary":
+        from analytics import branch_salary_summary, company_salary_summary, compute_salary_kpis
+        skpis = compute_salary_kpis(df)
+        ver = skpis["verified"]
+        syn = skpis["synthetic"]
+        bsal = branch_salary_summary(df, "Synthetic")
+        csal = company_salary_summary(df, "Synthetic")
+        branch_lines = "\n".join(
+            f"- {r['Branch']}: Avg {r['Avg_LPA']} LPA (Range {r['Min_LPA']}–{r['Max_LPA']} LPA, {r['Records']} records)"
+            for _, r in bsal.head(6).iterrows()
+        )
+        comp_lines = "\n".join(
+            f"- {r['Company']}: Avg {r['Avg_LPA']} LPA (Max {r['Max_LPA']} LPA, {r['Records']} records)"
+            for _, r in csal.head(5).iterrows()
+        )
+        raw_ans = (
+            f"**Salary Data Classification:** Verified salary records: {ver['count']}. "
+            f"**Synthetic Salary Data** (randomly generated 2.00–20.00 LPA for demonstration only, not actual MIT Mysore packages): "
+            f"{syn['count']} records — Avg {syn['avg_lpa']} LPA, Highest {syn['max_lpa']} LPA, Lowest {syn['min_lpa']} LPA.\n\n"
+            f"**Branch-wise Average (Synthetic):**\n{branch_lines}\n\n"
+            f"**Top Companies by Average (Synthetic):**\n{comp_lines}"
+        )
+        verified = Verifier.verify_response(raw_ans, df)
+        return {
+            "status": "ok",
+            "intent": intent,
+            "answer": verified["answer"],
+            "badge": verified["badge"],
+            "agent_trace": trace + ["Analytics: salary_summary", "Verifier: approved"],
+            "data": {"kpis": skpis, "branch": bsal, "company": csal},
             "retrieved": {"matched": True, "filters": {}, "stats": {"total_placements": len(df)}, "results": []},
         }
 
