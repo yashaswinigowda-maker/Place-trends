@@ -53,7 +53,21 @@ st.set_page_config(
 )
 
 NAV_GROUPS = [
-    ("Main", ["Overview", "Placement Analytics", "Recruiter Insights", "Branch Analytics", "Salary Analytics", "AI Assistant", "Dataset Records"]),
+    (
+        "Main",
+        [
+            "Overview",
+            "Placement Analytics",
+            "Salary Analytics",
+            "Recruiter Insights",
+            "Branch Analytics",
+            "AI Placement Assistant",
+            "Voice AI Agent",
+            "Dataset Explorer",
+            "Reports and Insights",
+            "About PlaceTrends",
+        ],
+    ),
 ]
 
 NAV_SECTIONS = [sec for _, secs in NAV_GROUPS for sec in secs]
@@ -965,7 +979,7 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    if filtered_df.empty and nav not in ("AI Placement Assistant", "Home", "About PlaceTrends"):
+    if filtered_df.empty and nav not in ("AI Placement Assistant", "Voice AI Agent", "About PlaceTrends"):
         st.warning("No placement records match the selected filters.")
         for note in diagnose_empty_filter(df, sel_years, sel_branches, sel_companies):
             st.write(f"- {note}")
@@ -990,16 +1004,44 @@ def main() -> None:
         demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
         sal_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
         render_salary_insights(sal_df, dark_mode)
-    elif nav == "AI Assistant":
+    elif nav == "AI Placement Assistant":
         tab_chat, tab_copilot = st.tabs(["Ask PlaceTrends (AI Chat)", "Copilot Tools (Retention, Root-Cause & Forecast)"])
         with tab_chat:
             render_ai_assistant(sel_years, sel_branches, sel_companies, dark_mode)
         with tab_copilot:
             render_placement_copilot(filtered_df, df, dark_mode)
-    elif nav == "Dataset Records":
+    elif nav == "Voice AI Agent":
+        st.markdown(
+            '<div class="pt-page-head">'
+            '<h1>Voice AI Agent</h1>'
+            '<p>Speak naturally or type a question. Powered by browser Web Speech API + PlaceTrends RAG &amp; Verifier.</p>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+        last_ans = st.session_state.get("voice_last_answer", "")
+        render_voice_controls(summary_to_read=last_ans, widget_id="pt_voice_agent")
+        vq = st.text_input(
+            "Or type / edit your voice question here",
+            placeholder="e.g., Which company hired the most students?",
+            key="voice_agent_input",
+        )
+        if st.button("Ask Voice AI Agent", type="primary", key="voice_agent_send") and vq.strip():
+            with st.spinner("Processing voice query..."):
+                vres = route_query(
+                    vq.strip(),
+                    ui_year=sel_years[0] if len(sel_years) == 1 else "ALL",
+                    ui_branch=sel_branches[0] if len(sel_branches) == 1 else "ALL",
+                    ui_company=sel_companies[0] if len(sel_companies) == 1 else "ALL",
+                )
+            st.session_state["voice_last_answer"] = vres.get("answer", "")
+            st.success(f"{vres.get('badge', 'Verified against dataset')} ({vres.get('intent', 'rag')})")
+            st.markdown(vres.get("answer", ""))
+    elif nav in ("Dataset Explorer", "Reports and Insights"):
         demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
         rec_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
         render_records_and_reports(rec_df, df, kpis)
+    elif nav == "About PlaceTrends":
+        render_about()
 
     st.divider()
     st.caption(
