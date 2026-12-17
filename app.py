@@ -1065,7 +1065,62 @@ def main() -> None:
                     unsafe_allow_html=True,
                 )
             st.write("")
-            render_year_placements(filtered_df, dark_mode)
+            g_left, g_right = st.columns([1.15, 1], gap="medium")
+            with g_left:
+                yoy_home = year_over_year_growth(filtered_df)
+                if not yoy_home.empty:
+                    fig_pt = px.bar(
+                        yoy_home,
+                        x="academic_year",
+                        y="records",
+                        color="academic_year",
+                        color_discrete_sequence=PALETTE,
+                        title="Placement Trends (Year-wise Offers)",
+                        text="records",
+                    )
+                    fig_pt.update_layout(showlegend=False, height=340)
+                    st.plotly_chart(_style_fig(fig_pt, dark_mode), use_container_width=True)
+            with g_right:
+                top_cos = company_summary(filtered_df).head(5)
+                if not top_cos.empty:
+                    st.markdown("**Top Recruiting Companies**")
+                    c_cols = st.columns(len(top_cos))
+                    for c_idx, (_, crow) in enumerate(top_cos.iterrows()):
+                        c_cols[c_idx].markdown(
+                            f'<div style="background:rgba(17,22,56,0.85);border:1px solid rgba(139,92,246,0.35);border-radius:12px;padding:10px 8px;text-align:center;">'
+                            f'<div style="font-size:12px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{html.escape(str(crow["company_name"]))}</div>'
+                            f'<div style="font-size:11px;color:#38BDF8;">{int(crow["total_offers"])} Offers</div>'
+                            f'</div>',
+                            unsafe_allow_html=True,
+                        )
+                d_col, s_col = st.columns(2)
+                with d_col:
+                    dept_home = branch_year_summary(filtered_df).groupby("branch", as_index=False)["records"].sum().sort_values("records", ascending=False).head(5)
+                    if not dept_home.empty:
+                        fig_dn = px.pie(
+                            dept_home,
+                            names="branch",
+                            values="records",
+                            hole=0.55,
+                            color="branch",
+                            color_discrete_map=BRANCH_COLOR_MAP,
+                            title="Department-wise Placement",
+                        )
+                        fig_dn.update_layout(height=250, margin=dict(l=8, r=8, t=36, b=8))
+                        st.plotly_chart(_style_fig(fig_dn, dark_mode), use_container_width=True)
+                with s_col:
+                    bsal_home = branch_salary_summary(sal_df, "Synthetic").head(5)
+                    if not bsal_home.empty:
+                        fig_sd = px.bar(
+                            bsal_home,
+                            x="Branch",
+                            y="Avg_LPA",
+                            color="Branch",
+                            color_discrete_map=BRANCH_COLOR_MAP,
+                            title="Salary Distribution (Avg LPA)",
+                        )
+                        fig_sd.update_layout(showlegend=False, height=250, margin=dict(l=8, r=8, t=36, b=8))
+                        st.plotly_chart(_style_fig(fig_sd, dark_mode), use_container_width=True)
         elif nav == "Analytics":
             render_year_placements(filtered_df, dark_mode)
         elif nav == "Companies":
