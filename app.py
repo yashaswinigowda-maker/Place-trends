@@ -219,25 +219,23 @@ def render_topbar(df: pd.DataFrame, nav: str) -> bool:
 
 
 def render_overview(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict, dark_mode: bool) -> None:
-    h_left, h_right = st.columns([1.4, 1], gap="medium")
-    with h_left:
-        st.markdown(
-            '<div class="pt-surface">'
-            '<div style="font-size:0.72rem;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">'
-            'MIT Mysore · Training &amp; Placement Cell · AY 2025–26 is in progress</div>'
-            '<h1 style="font-size:1.85rem;font-weight:700;line-height:1.2;margin:0 0 8px 0;">'
-            'Four years of placement data, one clear picture.</h1>'
-            '<p style="font-size:0.92rem;color:var(--text-muted);margin:0;">'
-            'Verified from official college placement PDFs, AY 2022–23 to 2025–26.'
-            '</p></div>',
+    k1, k2, k3, k4 = st.columns(4)
+    kpi_specs = [
+        (k1, "Total Offers", f"{kpis['total_records']:,}", "#2563EB"),
+        (k2, "Students Placed", f"{kpis['unique_students']:,}", "#14B8A6"),
+        (k3, "Recruiters", f"{kpis['unique_companies']:,}", "#8B5CF6"),
+        (k4, "Departments", f"{kpis['branches_count']}", "#F59E0B"),
+    ]
+    for col, label, val, accent in kpi_specs:
+        col.markdown(
+            f'<div style="background:#F1F5F9;border:1px solid #E2E8F0;border-bottom:4px solid {accent};border-radius:12px;padding:18px 20px;box-shadow:0 2px 8px rgba(15,23,42,0.05);">'
+            f'<div style="font-size:13px;font-weight:600;color:#64748B;margin-bottom:6px;">{label}</div>'
+            f'<div style="font-size:28px;font-weight:800;color:#0F172A;">{val}</div>'
+            f'</div>',
             unsafe_allow_html=True,
         )
-        b1, b2 = st.columns(2)
-        b1.button("Explore Year-wise Placements", type="primary", use_container_width=True, key="ov_yr", on_click=_navigate_to, args=("Year-wise Placements",))
-        b2.button("Ask PlaceTrends (AI Assistant)", use_container_width=True, key="ov_ai", on_click=_navigate_to, args=("Ask PlaceTrends (AI Assistant)",))
-    with h_right:
-        st.markdown(f'<div class="pt-surface" style="padding:12px;">{HERO_AI_SVG}</div>', unsafe_allow_html=True)
 
+    st.write("")
     st.markdown("#### Academic Year (AY) Snapshot")
     yoy_full = year_over_year_growth(full_df)
     yr_cols = st.columns(4)
@@ -258,30 +256,6 @@ def render_overview(filtered_df: pd.DataFrame, full_df: pd.DataFrame, kpis: dict
             f"{stu_cnt} students placed · {co_cnt} recruiters · {badge}",
             delta_pct=delta_val,
         )
-        yr_cols[idx].button(f"Inspect AY {yr}", key=f"open_yr_{yr}", use_container_width=True, on_click=_open_year_detail, args=(yr,))
-
-    st.write("")
-    yoy = year_over_year_growth(filtered_df)
-    rec_spark = yoy["records"].tolist() if len(yoy) >= 2 else None
-    comp_spark = yoy["unique_companies"].tolist() if len(yoy) >= 2 else None
-    k1, k2, k3, k4 = st.columns(4)
-    render_kpi_card(k1, "records", CHART_PALETTE[0], "Total Offers", f"{kpis['total_records']:,}", "Verified placement records", rec_spark)
-    render_kpi_card(k2, "award", CHART_PALETTE[1], "Students Placed", f"{kpis['unique_students']:,}", f"{kpis['multiple_offers']} multi-offer records")
-    render_kpi_card(k3, "building", CHART_PALETTE[2], "Recruiters", f"{kpis['unique_companies']:,}", f"{len(kpis['continuous_recruiters'])} continuous (4/4 AY)", comp_spark)
-    render_kpi_card(k4, "layers", CHART_PALETTE[3], "Departments", kpis["branches_count"], f"{len(kpis['new_recruiters_2025_26'])} new in AY 2025–26")
-
-    st.markdown("#### Quick Navigation")
-    qa = [
-        ("Year-wise Placements", "Year-wise Placements", "Annual offers & YoY growth"),
-        ("Branch-wise Placements", "Branch-wise Placements", "Department comparison"),
-        ("Recruiters (Company)", "Recruiters (Company)", "Recruiter history & mix"),
-        ("Top 10 Recruiters", "Top 10 Recruiters", "Highest-volume recruiters"),
-        ("Continuous & New", "Continuous & New Recruiters", "4-year & new AY 2025–26"),
-        ("Ask PlaceTrends", "Ask PlaceTrends (AI Assistant)", "Grounded Q&A assistant"),
-    ]
-    q_cols = st.columns(6)
-    for idx, (title, target, desc) in enumerate(qa):
-        q_cols[idx].button(f"{title}\n\n{desc}", key=f"qa_{idx}", use_container_width=True, on_click=_navigate_to, args=(target,))
 
 
 def render_year_placements(filtered_df: pd.DataFrame, dark_mode: bool) -> None:
