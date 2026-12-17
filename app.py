@@ -44,6 +44,7 @@ from analytics import (  # noqa: E402
     year_salary_trends,
 )
 from ui_theme import BRANCH_COLOR_MAP, CHART_PALETTE, HERO_AI_SVG, LUCIDE_ICONS, get_theme_css, render_kpi_card  # noqa: E402
+from voice_assistant import render_voice_controls  # noqa: E402
 
 st.set_page_config(
     page_title="PlaceTrends · College Placement Analytics",
