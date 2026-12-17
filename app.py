@@ -61,6 +61,7 @@ NAV_GROUPS = [
             "Departments",
             "Recruiters",
             "Salary Insights",
+            "AI Analyst",
             "Reports",
         ],
     ),
@@ -742,8 +743,9 @@ def render_salary_insights(df: pd.DataFrame, dark_mode: bool) -> None:
         help="Verified and Synthetic salary statistics are always kept separate.",
     )
     if sal_type == "Synthetic":
-        st.warning(
-            "**Synthetic Salary Data** – These values are randomly generated (2.00–20.00 LPA) for demonstration and are **not** actual MIT Mysore placement packages."
+        st.markdown(
+            '<span style="display:inline-block;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-bottom:8px;">Illustrative Data</span>',
+            unsafe_allow_html=True,
         )
     else:
         st.info("Showing **Verified Salary Data** from official placement records only.")
@@ -946,7 +948,7 @@ def main() -> None:
         '</div>',
         unsafe_allow_html=True,
     )
-    nav_cols = st.columns(6)
+    nav_cols = st.columns(len(NAV_SECTIONS))
     for idx, item in enumerate(NAV_SECTIONS):
         with nav_cols[idx]:
             st.button(
@@ -1011,6 +1013,12 @@ def main() -> None:
         demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
         sal_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
         render_salary_insights(sal_df, dark_mode)
+    elif nav == "AI Analyst":
+        tab_chat, tab_copilot = st.tabs(["PlaceTrends AI Analyst", "Copilot Tools (Retention, Root-Cause & Forecast)"])
+        with tab_chat:
+            render_ai_assistant(sel_years, sel_branches, sel_companies, dark_mode)
+        with tab_copilot:
+            render_placement_copilot(filtered_df, df, dark_mode)
     elif nav == "Reports":
         demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
         rec_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df

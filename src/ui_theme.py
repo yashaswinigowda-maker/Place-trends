@@ -480,38 +480,38 @@ div[data-testid="stDataFrame"] {{
         font-size: 22px !important;
     }}
 }}
-/* Professional Navy, Electric Blue & Teal Theme */
+/* Professional Light & Dark Mode Design System */
 [data-testid="stSidebar"] {{ display: none !important; }}
 [data-testid="stAppViewContainer"], .stApp {{
-  background: {"linear-gradient(135deg, #101B35 0%, #172554 100%)" if dark_mode else "#F1F5F9"} !important;
+  background: {"#0B1220" if dark_mode else "#F1F5F9"} !important;
   color: {"#F8FAFC" if dark_mode else "#0F172A"} !important;
 }}
 .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp span, .stApp label, .stApp li {{
   color: {"#F8FAFC" if dark_mode else "#0F172A"};
 }}
 .pt-page-head, .pt-kpi, .pt-insight, [data-testid="stMetric"], div[data-testid="stVerticalBlockBorderWrapper"] {{
-  background: {"#1E293B" if dark_mode else "#FFFFFF"} !important;
+  background: {"#172338" if dark_mode else "#FFFFFF"} !important;
   border: 1px solid {"#334155" if dark_mode else "#E2E8F0"} !important;
   border-radius: 14px !important;
-  box-shadow: {"0 8px 24px rgba(15, 23, 42, 0.35)" if dark_mode else "0 4px 16px rgba(15, 23, 42, 0.06)"} !important;
+  box-shadow: {"0 8px 24px rgba(0, 0, 0, 0.35)" if dark_mode else "0 4px 16px rgba(15, 23, 42, 0.06)"} !important;
 }}
 .pt-kpi:hover, .pt-insight:hover {{
-  border-color: #2563EB !important;
+  border-color: {"#3B82F6" if dark_mode else "#2563EB"} !important;
   transform: translateY(-2px);
   transition: all 0.2s ease;
 }}
-.pt-kpi-label, .pt-kpi-sub, .stCaption, small {{ color: {"#CBD5E1" if dark_mode else "#64748B"} !important; }}
-.pt-kpi-val {{ color: {"#FFFFFF" if dark_mode else "#101B35"} !important; }}
+.pt-kpi-label, .pt-kpi-sub, .stCaption, small {{ color: {"#CBD5E1" if dark_mode else "#475569"} !important; }}
+.pt-kpi-val {{ color: {"#F8FAFC" if dark_mode else "#0F172A"} !important; }}
 .stButton > button[kind="primary"] {{
-  background: linear-gradient(135deg, #2563EB, #14B8A6) !important;
+  background: {"#3B82F6" if dark_mode else "#2563EB"} !important;
   color: #FFFFFF !important;
   border: none !important;
   border-radius: 10px !important;
 }}
 .stButton > button[kind="secondary"] {{
-  background: {"#172554" if dark_mode else "#FFFFFF"} !important;
-  color: {"#F8FAFC" if dark_mode else "#101B35"} !important;
-  border: 1px solid {"#3B82F6" if dark_mode else "#CBD5E1"} !important;
+  background: {"#1E2D45" if dark_mode else "#FFFFFF"} !important;
+  color: {"#F8FAFC" if dark_mode else "#0F172A"} !important;
+  border: 1px solid {"#334155" if dark_mode else "#E2E8F0"} !important;
   border-radius: 10px !important;
 }}
 </style>
