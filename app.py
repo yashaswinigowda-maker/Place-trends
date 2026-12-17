@@ -45,6 +45,7 @@ from analytics import (  # noqa: E402
 )
 from ui_theme import BRANCH_COLOR_MAP, CHART_PALETTE, HERO_AI_SVG, LUCIDE_ICONS, get_theme_css, render_kpi_card  # noqa: E402
 from voice_assistant import render_voice_controls  # noqa: E402
+from agents.router import route_query  # noqa: E402
 
 st.set_page_config(
     page_title="PlaceTrends · College Placement Analytics",
@@ -951,7 +952,7 @@ def main() -> None:
         '</div>'
         '<div style="display:flex;align-items:center;gap:10px;">'
         '<span style="background:#1E293B;color:#38BDF8;border:1px solid rgba(56,189,248,0.4);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;">AY 2025–26 (In Progress)</span>'
-        '<span style="background:linear-gradient(135deg,#6366F1,#EC4899);color:#FFFFFF;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;">YT · Yashaswini T Y</span>'
+        '<span style="background:linear-gradient(135deg,#6366F1,#EC4899);color:#FFFFFF;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;">MIT Mysore · T&amp;P Cell</span>'
         '</div></div>',
         unsafe_allow_html=True,
     )
@@ -1053,8 +1054,8 @@ def main() -> None:
             for col, label, val, accent in [
                 (k1, "Total Students Placed", f"{kpis['unique_students']:,}", "#8B5CF6"),
                 (k2, "Top Recruiters", f"{kpis['unique_companies']:,}", "#3B82F6"),
-                (k3, "Highest Package (Demo)", f"{skpis['max_lpa']:.2f} LPA" if skpis["max_lpa"] else "N/A", "#14B8A6"),
-                (k4, "Average Package (Demo)", f"{skpis['avg_lpa']:.2f} LPA" if skpis["avg_lpa"] else "N/A", "#EC4899"),
+                (k3, "Highest Package", f"{skpis['max_lpa']:.2f} LPA" if skpis["max_lpa"] else "N/A", "#14B8A6"),
+                (k4, "Average Package", f"{skpis['avg_lpa']:.2f} LPA" if skpis["avg_lpa"] else "N/A", "#EC4899"),
             ]:
                 col.markdown(
                     f'<div style="background:rgba(17,22,56,0.82);border:1px solid {accent};border-radius:14px;padding:14px 16px;">'
