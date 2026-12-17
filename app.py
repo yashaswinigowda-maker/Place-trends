@@ -1004,7 +1004,7 @@ def main() -> None:
             '<span style="color:#34D399;font-size:11px;font-weight:600;">● Online</span>'
             '</div>'
             '<div style="width:68px;height:68px;margin:0 auto 10px auto;border-radius:50%;background:radial-gradient(circle,#38BDF8 0%,#8B5CF6 65%,#1E1B4B 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(56,189,248,0.45);font-size:32px;">🤖</div>'
-            '<div style="font-size:12px;color:#CBD5E1;">Hello! I\'m your PlaceTrends AI Agent. Ask me anything about placements, companies, departments or salaries!</div>'
+            '<div style="font-size:12px;color:#C6D3F5;">Hello! Welcome to PlaceTrends. I\'m your AI Agent. Ask me anything about placements, companies, departments or salaries!</div>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -1040,10 +1040,14 @@ def main() -> None:
     with main_col:
         if nav == "Home":
             st.markdown(
-                '<div style="background:linear-gradient(120deg,#1E1B4B 0%,#312E81 55%,#0F172A 100%);border:1px solid rgba(139,92,246,0.45);color:#FFFFFF;padding:24px 28px;border-radius:16px;margin-bottom:16px;">'
-                '<div style="font-size:13px;color:#38BDF8;font-weight:600;margin-bottom:4px;">Welcome to</div>'
+                '<div style="background:linear-gradient(120deg,#102B80 0%,#873CFF 55%,#0A1440 100%);border:1px solid rgba(0,217,255,0.45);color:#FFFFFF;padding:24px 28px;border-radius:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;">'
+                '<div>'
+                '<div style="font-size:13px;color:#00D9FF;font-weight:600;margin-bottom:4px;">Welcome to</div>'
                 '<h1 style="color:#FFFFFF;font-size:32px;font-weight:800;margin:0 0 6px 0;">PlaceTrends</h1>'
-                '<p style="color:#CBD5E1;font-size:14px;margin:0;">Your AI-Powered Placement Insights Dashboard for MIT Mysore · Analyze. Plan. Get Placed.</p>'
+                '<p style="color:#C6D3F5;font-size:14px;margin:0 0 8px 0;">Your AI-Powered Placement Insights Dashboard for MIT Mysore</p>'
+                '<div style="font-size:12px;font-style:italic;color:#00D9FF;">Analyze. Plan. Get Placed.</div>'
+                '</div>'
+                '<div style="font-size:48px;">🎓🤖</div>'
                 '</div>',
                 unsafe_allow_html=True,
             )
