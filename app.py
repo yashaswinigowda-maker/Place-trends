@@ -958,6 +958,28 @@ def main() -> None:
         st.session_state["_applied_dark"] = dark_mode
         st.rerun()
 
+    st.markdown(
+        '<div style="background:#101B35;padding:16px 24px;border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">'
+        '<div style="display:flex;align-items:center;gap:10px;">'
+        '<span style="background:#2563EB;color:#FFFFFF;padding:6px 10px;border-radius:8px;font-size:16px;">🎓</span>'
+        '<span style="color:#FFFFFF;font-size:18px;font-weight:700;">PlaceTrends</span>'
+        '</div>'
+        '<span style="background:#172554;color:#34D399;border:1px solid #14B8A6;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;">2025–26</span>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    nav_cols = st.columns(6)
+    for idx, item in enumerate(NAV_SECTIONS):
+        with nav_cols[idx]:
+            st.button(
+                item,
+                key=f"top_nav_{idx}",
+                type="primary" if nav == item else "secondary",
+                use_container_width=True,
+                on_click=_set_nav,
+                args=(item,),
+            )
+
     search_txt = st.session_state.get("f_search", "")
     filtered_df = apply_filters(df, sel_years, sel_branches, sel_companies, search_txt)
 
