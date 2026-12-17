@@ -997,20 +997,23 @@ def main() -> None:
 
     with ai_col:
         st.markdown(
-            '<div style="background:rgba(17,22,56,0.85);border:1px solid rgba(139,92,246,0.45);border-radius:16px;padding:16px;margin-bottom:10px;">'
-            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">'
+            '<div style="background:rgba(17,22,56,0.88);border:1px solid rgba(139,92,246,0.45);border-radius:16px;padding:16px;margin-bottom:10px;text-align:center;">'
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">'
             '<span style="font-weight:700;font-size:15px;color:#FFFFFF;">✨ PlaceTrends AI Agent</span>'
             '<span style="color:#34D399;font-size:11px;font-weight:600;">● Online</span>'
             '</div>'
-            '<div style="font-size:12px;color:#CBD5E1;">Your smart assistant for placement insights!</div>'
+            '<div style="width:68px;height:68px;margin:0 auto 10px auto;border-radius:50%;background:radial-gradient(circle,#38BDF8 0%,#8B5CF6 65%,#1E1B4B 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(56,189,248,0.45);font-size:32px;">🤖</div>'
+            '<div style="font-size:12px;color:#CBD5E1;">Hello! I\'m your PlaceTrends AI Agent. Ask me anything about placements, companies, departments or salaries!</div>'
             '</div>',
             unsafe_allow_html=True,
         )
         for chip_idx, chip_q in enumerate([
-            "What's the average package?",
-            "Top recruiters this year?",
-            "CSE placement trend?",
-            "Show me placement stats",
+            "What is the average package?",
+            "Which companies recruited this year?",
+            "Show CSE placement statistics.",
+            "Compare four-year placement trends.",
+            "Which department has the highest placement?",
+            "What skills should I learn for placements?",
         ]):
             if st.button(chip_q, key=f"dock_chip_{chip_idx}", use_container_width=True):
                 st.session_state["dock_ai_query"] = chip_q
