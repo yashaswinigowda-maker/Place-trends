@@ -1047,15 +1047,13 @@ def main() -> None:
                 '</div>',
                 unsafe_allow_html=True,
             )
-            demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
-            sal_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
-            skpis = compute_salary_kpis(sal_df)["synthetic"]
+            skpis = compute_salary_kpis(filtered_df)["verified"]
             k1, k2, k3, k4 = st.columns(4)
             for col, label, val, accent in [
                 (k1, "Total Students Placed", f"{kpis['unique_students']:,}", "#8B5CF6"),
                 (k2, "Top Recruiters", f"{kpis['unique_companies']:,}", "#3B82F6"),
-                (k3, "Highest Package", f"{skpis['max_lpa']:.2f} LPA" if skpis["max_lpa"] else "N/A", "#14B8A6"),
-                (k4, "Average Package", f"{skpis['avg_lpa']:.2f} LPA" if skpis["avg_lpa"] else "N/A", "#EC4899"),
+                (k3, "Highest Package", f"{skpis['max_lpa']:.2f} LPA" if skpis["max_lpa"] else "Salary data unavailable", "#14B8A6"),
+                (k4, "Average Package", f"{skpis['avg_lpa']:.2f} LPA" if skpis["avg_lpa"] else "Salary data unavailable", "#EC4899"),
             ]:
                 col.markdown(
                     f'<div style="background:rgba(17,22,56,0.82);border:1px solid {accent};border-radius:14px;padding:14px 16px;">'
@@ -1109,7 +1107,7 @@ def main() -> None:
                         fig_dn.update_layout(height=250, margin=dict(l=8, r=8, t=36, b=8))
                         st.plotly_chart(_style_fig(fig_dn, dark_mode), use_container_width=True)
                 with s_col:
-                    bsal_home = branch_salary_summary(sal_df, "Synthetic").head(5)
+                    bsal_home = branch_salary_summary(filtered_df, "Verified").head(5)
                     if not bsal_home.empty:
                         fig_sd = px.bar(
                             bsal_home,
@@ -1117,10 +1115,12 @@ def main() -> None:
                             y="Avg_LPA",
                             color="Branch",
                             color_discrete_map=BRANCH_COLOR_MAP,
-                            title="Salary Distribution (Avg LPA)",
+                            title="Salary Distribution (Verified Avg LPA)",
                         )
                         fig_sd.update_layout(showlegend=False, height=250, margin=dict(l=8, r=8, t=36, b=8))
                         st.plotly_chart(_style_fig(fig_sd, dark_mode), use_container_width=True)
+                    else:
+                        st.info("Salary data unavailable in verified placement PDFs.")
         elif nav == "Analytics":
             render_year_placements(filtered_df, dark_mode)
         elif nav == "Companies":
