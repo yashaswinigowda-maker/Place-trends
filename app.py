@@ -57,13 +57,11 @@ NAV_GROUPS = [
         "Main",
         [
             "Overview",
-            "Year-wise Analysis",
-            "Department Analysis",
-            "Recruiter Insights",
+            "Year Analysis",
+            "Departments",
+            "Recruiters",
             "Salary Insights",
-            "Placement Records",
             "Reports",
-            "About Project",
         ],
     ),
 ]
@@ -987,12 +985,23 @@ def main() -> None:
     kpis = compute_kpis(filtered_df, df)
 
     if nav == "Overview":
+        st.markdown(
+            '<div style="background:#101B35;color:#FFFFFF;padding:28px 32px;border-radius:16px;margin-bottom:20px;">'
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">'
+            '<span style="font-weight:700;font-size:18px;color:#FFFFFF;">🎓 PlaceTrends</span>'
+            '<span style="background:#172554;color:#93C5FD;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;">AY 2025–26 (In Progress)</span>'
+            '</div>'
+            '<h1 style="color:#FFFFFF;font-size:32px;font-weight:800;margin:0 0 8px 0;">Four Years of Placement Intelligence</h1>'
+            '<p style="color:#CBD5E1;font-size:15px;margin:0;">Explore college placement performance, recruiter trends and salary insights from 2022–23 to 2025–26.</p>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
         render_overview(filtered_df, df, kpis, dark_mode)
-    elif nav == "Year-wise Analysis":
+    elif nav == "Year Analysis":
         render_year_placements(filtered_df, dark_mode)
-    elif nav == "Department Analysis":
+    elif nav == "Departments":
         render_branch_placements(filtered_df, dark_mode)
-    elif nav == "Recruiter Insights":
+    elif nav == "Recruiters":
         render_recruiters_company(filtered_df, dark_mode)
         st.divider()
         render_top10_recruiters(filtered_df, dark_mode)
@@ -1002,12 +1011,10 @@ def main() -> None:
         demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
         sal_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
         render_salary_insights(sal_df, dark_mode)
-    elif nav in ("Placement Records", "Reports"):
+    elif nav == "Reports":
         demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
         rec_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
         render_records_and_reports(rec_df, df, kpis)
-    elif nav == "About Project":
-        render_about()
 
     st.divider()
     st.caption(
