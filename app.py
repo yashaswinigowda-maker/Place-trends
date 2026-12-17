@@ -870,7 +870,7 @@ def main() -> None:
 
     defaults = {
         "nav_section": "Overview",
-        "dark_mode": False,
+        "dark_mode": True,
         "top_year_pick": "ALL",
         "query_text": "",
         "pending_ai_prompt": "",
@@ -997,43 +997,84 @@ def main() -> None:
     main_col, ai_col = st.columns([2.6, 1.05], gap="large")
 
     with ai_col:
+        if "dock_chat_history" not in st.session_state:
+            st.session_state["dock_chat_history"] = [
+                {
+                    "role": "assistant",
+                    "content": "Hello! Welcome to **PlaceTrends AI**. Ask me anything about placements, companies, departments, or salaries.",
+                }
+            ]
+
         st.markdown(
-            '<div style="background:rgba(17,22,56,0.88);border:1px solid rgba(139,92,246,0.45);border-radius:16px;padding:16px;margin-bottom:10px;text-align:center;">'
-            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">'
-            '<span style="font-weight:700;font-size:15px;color:#FFFFFF;">✨ PlaceTrends AI Agent</span>'
+            '<div style="background:linear-gradient(165deg,#0B1238 0%,#121B4D 100%);border:1px solid rgba(135,60,255,0.45);border-radius:16px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">'
+            '<div style="display:flex;align-items:center;gap:8px;"><span style="color:#B13DFF;font-size:16px;">✦</span><span style="font-weight:700;font-size:14px;color:#FFFFFF;">PlaceTrends AI</span></div>'
             '<span style="color:#34D399;font-size:11px;font-weight:600;">● Online</span>'
-            '</div>'
-            '<div style="width:68px;height:68px;margin:0 auto 10px auto;border-radius:50%;background:radial-gradient(circle,#38BDF8 0%,#8B5CF6 65%,#1E1B4B 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(56,189,248,0.45);font-size:32px;">🤖</div>'
-            '<div style="font-size:12px;color:#C6D3F5;">Hello! Welcome to PlaceTrends. I\'m your AI Agent. Ask me anything about placements, companies, departments or salaries!</div>'
             '</div>',
             unsafe_allow_html=True,
         )
+
+        c_new, c_clr = st.columns(2)
+        if c_new.button("New Chat", key="dock_new_chat", use_container_width=True):
+            st.session_state["dock_chat_history"] = [
+                {"role": "assistant", "content": "New chat started. Ask me about placements, recruiters, or branches!"}
+            ]
+            st.session_state["dock_ai_answer"] = ""
+            st.rerun()
+        if c_clr.button("Clear Chat", key="dock_clear_chat", use_container_width=True):
+            st.session_state["dock_chat_history"] = []
+            st.session_state["dock_ai_answer"] = ""
+            st.rerun()
+
+        chat_box = st.container(height=320)
+        with chat_box:
+            for msg in st.session_state["dock_chat_history"]:
+                if msg["role"] == "user":
+                    st.markdown(
+                        f'<div style="display:flex;justify-content:flex-end;margin:6px 0;">'
+                        f'<div style="background:linear-gradient(135deg,#7C3AED,#2563EB);color:#FFFFFF;padding:8px 12px;border-radius:14px 14px 2px 14px;max-width:85%;font-size:12.5px;">{html.escape(msg["content"])}</div>'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(
+                        f'<div style="display:flex;align-items:flex-start;gap:6px;margin:6px 0;">'
+                        f'<span style="background:#1E293B;border:1px solid #38BDF8;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;">✦</span>'
+                        f'<div style="background:rgba(30,41,59,0.85);border:1px solid rgba(139,92,246,0.3);color:#F8FAFC;padding:8px 12px;border-radius:14px 14px 14px 2px;max-width:88%;font-size:12.5px;">{msg["content"]}</div>'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
+
+        def _send_dock_message(q_text: str) -> None:
+            q_clean = (q_text or "").strip()
+            if not q_clean:
+                return
+            st.session_state["dock_chat_history"].append({"role": "user", "content": q_clean})
+            with st.spinner("PlaceTrends AI is thinking..."):
+                dres = route_query(q_clean, chat_history=st.session_state["dock_chat_history"])
+            ans = dres.get("answer", "No response available.")
+            st.session_state["dock_chat_history"].append({"role": "assistant", "content": ans})
+            st.session_state["dock_ai_answer"] = ans
+            st.session_state["dock_ai_badge"] = dres.get("badge", "Verified against dataset")
+
         for chip_idx, chip_q in enumerate([
-            "What is the average package?",
-            "Which companies recruited this year?",
-            "Show CSE placement statistics.",
-            "Compare four-year placement trends.",
-            "Which department has the highest placement?",
-            "What skills should I learn for placements?",
+            "What's the average package?",
+            "Top recruiters this year?",
+            "CSE placement trend?",
+            "Show me placement statistics.",
         ]):
             if st.button(chip_q, key=f"dock_chip_{chip_idx}", use_container_width=True):
-                st.session_state["dock_ai_query"] = chip_q
+                _send_dock_message(chip_q)
+                st.rerun()
 
         dock_q = st.text_input(
             "Ask PlaceTrends AI",
             key="dock_ai_query",
-            placeholder="Type your query...",
+            placeholder="Message PlaceTrends AI...",
             label_visibility="collapsed",
         )
-        if st.button("Send Query", type="primary", key="dock_ai_send", use_container_width=True) and dock_q.strip():
-            with st.spinner("Analyzing placement data..."):
-                dres = route_query(dock_q.strip())
-            st.session_state["dock_ai_answer"] = dres.get("answer", "")
-            st.session_state["dock_ai_badge"] = dres.get("badge", "Verified against dataset")
-
-        if st.session_state.get("dock_ai_answer"):
-            st.caption(st.session_state.get("dock_ai_badge", "Verified against dataset"))
-            st.markdown(st.session_state["dock_ai_answer"])
+        if st.button("Send", type="primary", key="dock_ai_send", use_container_width=True) and dock_q.strip():
+            _send_dock_message(dock_q)
+            st.rerun()
 
         render_voice_controls(summary_to_read=st.session_state.get("dock_ai_answer", ""), widget_id="pt_dock_voice")
 
@@ -1083,7 +1124,7 @@ def main() -> None:
                     fig_pt.update_layout(showlegend=False, height=340)
                     st.plotly_chart(_style_fig(fig_pt, dark_mode), use_container_width=True)
             with g_right:
-                top_cos = company_summary(filtered_df).head(5)
+                top_cos = company_intelligence(filtered_df).head(5)
                 if not top_cos.empty:
                     st.markdown("**Top Recruiting Companies**")
                     c_cols = st.columns(len(top_cos))
@@ -1091,13 +1132,13 @@ def main() -> None:
                         c_cols[c_idx].markdown(
                             f'<div style="background:rgba(17,22,56,0.85);border:1px solid rgba(139,92,246,0.35);border-radius:12px;padding:10px 8px;text-align:center;">'
                             f'<div style="font-size:12px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{html.escape(str(crow["company_name"]))}</div>'
-                            f'<div style="font-size:11px;color:#38BDF8;">{int(crow["total_offers"])} Offers</div>'
+                            f'<div style="font-size:11px;color:#38BDF8;">{int(crow["recruitment_count"])} Offers</div>'
                             f'</div>',
                             unsafe_allow_html=True,
                         )
                 d_col, s_col = st.columns(2)
                 with d_col:
-                    dept_home = branch_year_summary(filtered_df).groupby("branch", as_index=False)["records"].sum().sort_values("records", ascending=False).head(5)
+                    dept_home = department_analytics(filtered_df).sort_values("records", ascending=False).head(5)
                     if not dept_home.empty:
                         fig_dn = px.pie(
                             dept_home,

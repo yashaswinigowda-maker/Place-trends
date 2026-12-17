@@ -21,3 +21,11 @@ Thumbs.db
 # Frontend build & dependencies
 node_modules/
 dist/
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# ChromaDB generated database
+data/chroma/
+
+# Archive files
+.github.zip

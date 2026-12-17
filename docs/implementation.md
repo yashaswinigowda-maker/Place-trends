@@ -141,8 +141,8 @@ This implementation plan is derived from [problemStatement.md](file:///c:/Users/
   - Add a **Follow-up Chat Box** for additional placement questions.
   - Add the required footer: `"PlaceTrends – AI-Powered College Placement Analytics Assistant. Insights are generated exclusively from the supplied college placement dataset."`
   - Provide Overview, Placement Analytics, Department Analysis, Company Insights, Salary Trends, Placement Records, and Ask PlaceTrends views with a consistent responsive layout.
-  - Show salary and placement-rate metrics as unavailable when the processed records do not supply salary values or an eligible-student denominator.
-  - Connect the Google Stitch `UI/index.html` frontend via a lightweight Python HTTP server (`server.py`, binding `0.0.0.0:$PORT`) with `GET /`, `GET /health`, and `POST /api/ask` routed through `agents/router.py` without changing the Stitch design.
+  - Keep verified salary and placement-rate metrics unavailable when source records lack salary values or an eligible-student denominator; any demonstration salaries must remain separate and explicitly labeled synthetic.
+  - Serve the neon dashboard from `UI/neon_dashboard.html` through the lightweight Python HTTP server (`server.py`, binding `0.0.0.0:$PORT`), with dashboard aggregates from `GET /api/dashboard` and AI questions from `POST /api/ask` routed through `agents/router.py`.
 - **Exit Criteria:**
   - The Streamlit app runs locally, renders all required UI elements, and updates charts, tables, and AI insights cleanly on user interaction.
 
@@ -185,3 +185,11 @@ This implementation plan is derived from [problemStatement.md](file:///c:/Users/
   - **Data Transparency:** Explicitly states when Salary/Package and Placement % denominators are not present in the 4 source PDFs instead of fabricating values.
 - **Exit Criteria:**
   - All analytics assertions and UI modules pass local verification, zero extra dependencies are added, and updates are pushed to GitHub for `https://placetrends.onrender.com`.
+
+### Local neon dashboard frontend
+
+- The local Python server serves `UI/neon_dashboard.html` with the matching `UI/dashboard.css` and `UI/dashboard.js`.
+- The horizontal navigation switches between Overview, Analytics, Companies, Students, Departments, Salaries, AI Insights, and About views.
+- `GET /api/dashboard` returns aggregate-only values from `data/processed/processed_placements.csv`; student identifiers are not sent to the browser.
+- Verified salary and placement-rate values remain unavailable unless source columns provide them. The dashboard separately displays randomized values from `processed_placements_with_demo_salary.csv` as synthetic illustrations, never as actual offers. AI questions continue through the existing `agents/router.py` endpoint at `POST /api/ask`.
+- Lazy initialization of the shared FastEmbed model and ChromaDB collection is guarded so concurrent AI requests do not create duplicate clients.

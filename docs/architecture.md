@@ -52,7 +52,7 @@ flowchart TD
 ```
 
 ### Key Offline Components
-- **Source Data (`data/`):** Four academic years (`2022–23`, `2023–24`, `2024–25`, `2025–26`) across five branches (`CSE`, `IT`, `ECE`, `EEE`, `MECH`).
+- **Source Data (`data/`):** Four academic years (`2022–23`, `2023–24`, `2024–25`, `2025–26`). Available department values are read from `data/processed/processed_placements.csv`; do not constrain the dashboard to an assumed list of five engineering branches.
 - **Data Cleaning & Standardization:**
   - Read the Data Dictionary first to map column meanings accurately.
   - Standardize academic year formats, branch codes (`CSE`, `IT`, `ECE`, `EEE`, `MECH`), and company names.

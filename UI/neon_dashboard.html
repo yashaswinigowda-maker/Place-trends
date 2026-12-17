@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05091c" />
+    <title>PlaceTrends — Placement Intelligence Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/dashboard.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="PlaceTrends home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 42 42" fill="none">
+            <path d="M5 31.5 14.5 22l6 5.5L35 11" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M26 11h9v9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M7 35h5v-8H7zm11 0h5V18h-5zm11 0h5V14h-5z" fill="currentColor" opacity=".8" />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>Place<span>Trends</span></strong>
+          <small>Explore · Analyse · Achieve</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a class="nav-link" data-nav="home" href="#home"><span class="icon">home</span>Home</a>
+        <a class="nav-link" data-nav="analytics" href="#analytics"><span class="icon">bar_chart</span>Analytics</a>
+        <a class="nav-link" data-nav="companies" href="#companies"><span class="icon">business_center</span>Companies</a>
+        <a class="nav-link" data-nav="students" href="#students"><span class="icon">groups</span>Students</a>
+        <a class="nav-link" data-nav="departments" href="#departments"><span class="icon">school</span>Departments</a>
+        <a class="nav-link" data-nav="salaries" href="#salaries"><span class="icon">currency_rupee</span>Salaries</a>
+        <a class="nav-link nav-highlight" data-nav="ai-insights" href="#ai-insights"><span class="icon">auto_awesome</span>AI Insights</a>
+        <a class="nav-link" data-nav="about" href="#about"><span class="icon">info</span>About</a>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light theme">
+          <span class="icon">light_mode</span>
+          <span class="theme-switch"><i></i></span>
+          <span class="icon">dark_mode</span>
+        </button>
+        <span class="top-divider"></span>
+        <span class="avatar" aria-label="PlaceTrends user">PT</span>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation">
+          <span class="icon">menu</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a class="nav-link" data-nav="home" href="#home">Home</a>
+      <a class="nav-link" data-nav="analytics" href="#analytics">Analytics</a>
+      <a class="nav-link" data-nav="companies" href="#companies">Companies</a>
+      <a class="nav-link" data-nav="students" href="#students">Students</a>
+      <a class="nav-link" data-nav="departments" href="#departments">Departments</a>
+      <a class="nav-link" data-nav="salaries" href="#salaries">Salaries</a>
+      <a class="nav-link" data-nav="ai-insights" href="#ai-insights">AI Insights</a>
+      <a class="nav-link" data-nav="about" href="#about">About</a>
+    </nav>
+
+    <div class="dashboard-shell">
+      <main class="main-content">
+        <section class="view" id="view-home" data-view="home">
+          <div class="hero-panel">
+            <div class="hero-copy">
+              <span class="eyebrow">WELCOME TO</span>
+              <h1>Place<span>Trends</span><b class="spark">✦</b></h1>
+              <p>Your AI-powered placement insights<br class="desktop-break" /> dashboard for MIT Mysore</p>
+              <a class="primary-button" href="#analytics">Explore Analytics <span class="icon">arrow_forward</span></a>
+              <span class="hero-tagline">Analyse. Plan. Get Placed.</span>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="hero-orbit orbit-one"></div>
+              <div class="hero-orbit orbit-two"></div>
+              <div class="campus-art">
+                <div class="campus-dome"></div>
+                <div class="campus-roof"></div>
+                <div class="campus-building">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <div class="campus-base"></div>
+              </div>
+              <div class="floating-chart"><span></span><span></span><span></span><span></span><b>↗</b></div>
+              <div class="robot-art">
+                <div class="robot-cap"></div>
+                <div class="robot-antenna"></div>
+                <div class="robot-head"><i></i><i></i><b></b></div>
+                <div class="robot-body"><b>✦</b></div>
+                <div class="robot-arm"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card accent-purple">
+              <span class="kpi-icon icon">groups</span>
+              <div><small>Unique Students Placed</small><strong id="metric-students">Loading…</strong><em>Across all cohorts</em></div>
+              <svg class="sparkline" viewBox="0 0 90 36" aria-hidden="true"><path d="M2 30 18 23 29 26 43 14 56 19 70 9 88 4" /></svg>
+            </article>
+            <article class="kpi-card accent-blue">
+              <span class="kpi-icon icon">business_center</span>
+              <div><small>Recruiting Companies</small><strong id="metric-companies">Loading…</strong><em>In processed records</em></div>
+              <svg class="sparkline" viewBox="0 0 90 36" aria-hidden="true"><path d="m2 31 16-8 12 4 14-13 12 4 16-11 16-4" /></svg>
+            </article>
+            <article class="kpi-card accent-cyan">
+              <span class="kpi-icon icon">workspace_premium</span>
+              <div><small>Highest Demo Package</small><strong id="metric-highest-salary">Loading…</strong><em>Random demo · Not actual</em></div>
+              <svg class="sparkline" viewBox="0 0 90 36" aria-hidden="true"><path d="m2 31 16-5 12 2 14-11 12 5 16-15 16-3" /></svg>
+            </article>
+            <article class="kpi-card accent-pink">
+              <span class="kpi-icon icon">payments</span>
+              <div><small>Average Demo Package</small><strong id="metric-average-salary">Loading…</strong><em>Random demo · Not actual</em></div>
+              <svg class="sparkline" viewBox="0 0 90 36" aria-hidden="true"><path d="m2 29 15-6 13 3 14-12 13 5 16-13 15-2" /></svg>
+            </article>
+          </div>
+
+          <div class="home-grid">
+            <section class="panel trend-panel">
+              <div class="panel-heading">
+                <div class="heading-lockup"><span class="panel-icon icon">bar_chart</span><div><h2>Placement Trends</h2><p>Verified placement records by academic year</p></div></div>
+                <div class="segmented" role="group" aria-label="Academic year range">
+                  <button type="button" data-range="4" aria-pressed="true">4 Years</button>
+                  <button type="button" data-range="3" aria-pressed="false">3 Years</button>
+                  <button type="button" data-range="2" aria-pressed="false">2 Years</button>
+                </div>
+              </div>
+              <div class="chart-wrap" id="trend-chart" role="img" aria-label="Placement records and company counts by academic year"><p class="loading-note">Loading placement history…</p></div>
+              <div class="chart-legend"><span><i class="legend-dot purple-dot"></i>Placement records</span><span><i class="legend-dot cyan-dot"></i>Companies</span></div>
+            </section>
+
+            <section class="panel companies-panel">
+              <div class="panel-heading">
+                <div class="heading-lockup"><span class="panel-icon gold icon">emoji_events</span><div><h2>Top Recruiting Companies</h2><p>Ranked by placement records</p></div></div>
+                <a class="text-link" href="#companies">View all <span class="icon">arrow_forward</span></a>
+              </div>
+              <div class="company-grid" id="top-companies"><p class="loading-note">Loading verified recruiters…</p></div>
+            </section>
+
+            <section class="panel department-panel">
+              <div class="panel-heading">
+                <div class="heading-lockup"><span class="panel-icon pink icon">school</span><div><h2>Department-wise Placement</h2><p>Share of placement records</p></div></div>
+              </div>
+              <div class="donut-layout">
+                <div class="donut" id="department-donut" role="img" aria-label="Placement record share by department"><span id="donut-total">—</span></div>
+                <div class="donut-legend" id="department-legend"><p class="loading-note">Loading departments…</p></div>
+              </div>
+            </section>
+
+            <section class="panel salary-panel">
+              <div class="panel-heading">
+                <div class="heading-lockup"><span class="panel-icon cyan icon">bar_chart</span><div><h2>Salary Distribution</h2><p>Synthetic demo values · Not actual compensation</p></div></div>
+              </div>
+              <div class="salary-histogram compact-histogram" id="salary-home-distribution"><p class="loading-note">Loading demo salaries…</p></div>
+              <p class="demo-caption">Illustrative randomized values only. The verified source CSV has no salary field.</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-analytics" data-view="analytics" hidden>
+          <div class="page-heading"><span class="panel-icon icon">monitoring</span><div><h1>Placement Analytics</h1><p>Year-by-year placement counts and recruiter participation from processed records.</p></div></div>
+          <section class="panel analytics-chart-panel">
+            <div class="panel-heading"><div><h2>Placement history</h2><p>Counts are placement records, not placement-rate percentages.</p></div></div>
+            <div class="chart-wrap large-chart" id="analytics-chart"></div>
+          </section>
+          <section class="panel table-panel"><div class="panel-heading"><div><h2>Annual cohort summary</h2><p>Unique-student counts and company coverage by year.</p></div></div><div class="table-scroll"><table><thead><tr><th>Academic year</th><th>Status</th><th>Records</th><th>Unique students</th><th>Companies</th></tr></thead><tbody id="annual-table"></tbody></table></div></section>
+        </section>
+
+        <section class="view" id="view-companies" data-view="companies" hidden>
+          <div class="page-heading"><span class="panel-icon icon">business_center</span><div><h1>Recruiting Companies</h1><p>Recruiter activity derived from the verified placement dataset.</p></div></div>
+          <section class="panel table-panel"><div class="panel-heading table-heading"><div><h2>Recruiter directory</h2><p id="company-count">Loading company totals…</p></div><label class="search-box"><span class="icon">search</span><input id="company-search" type="search" placeholder="Search companies" aria-label="Search companies" /></label></div><div class="table-scroll"><table><thead><tr><th>Company</th><th>Placement records</th><th>Active years</th><th>Branches</th><th>Recruiter activity</th></tr></thead><tbody id="company-table"></tbody></table></div></section>
+        </section>
+
+        <section class="view" id="view-students" data-view="students" hidden>
+          <div class="page-heading"><span class="panel-icon icon">groups</span><div><h1>Student Cohorts</h1><p>Aggregated cohort totals only; individual names and identifiers are not displayed.</p></div></div>
+          <section class="panel table-panel"><div class="panel-heading"><div><h2>Cohort summary</h2><p>Distinct students are counted within each academic year.</p></div></div><div class="table-scroll"><table><thead><tr><th>Academic year</th><th>Unique students</th><th>Placement records</th><th>Companies</th><th>Data status</th></tr></thead><tbody id="student-table"></tbody></table></div></section>
+          <section class="notice-card"><span class="icon">verified_user</span><p>Student-level personal information is intentionally excluded from this dashboard view.</p></section>
+        </section>
+
+        <section class="view" id="view-departments" data-view="departments" hidden>
+          <div class="page-heading"><span class="panel-icon icon">school</span><div><h1>Department Performance</h1><p>Branch-wise placement-record volume and company coverage.</p></div></div>
+          <section class="panel"><div class="panel-heading"><div><h2>Placement records by department</h2><p>Share is calculated from available placement records; it is not a placement rate.</p></div></div><div class="department-bars" id="department-bars"><p class="loading-note">Loading departments…</p></div></section>
+          <section class="panel table-panel"><div class="panel-heading"><div><h2>Department details</h2><p>Aggregated counts from the institutional dataset.</p></div></div><div class="table-scroll"><table><thead><tr><th>Department</th><th>Records</th><th>Unique students</th><th>Companies</th><th>Share</th></tr></thead><tbody id="department-table"></tbody></table></div></section>
+        </section>
+
+        <section class="view" id="view-salaries" data-view="salaries" hidden>
+          <div class="page-heading"><span class="panel-icon icon">payments</span><div><h1>Salary Insights</h1><p>Randomized demonstration salaries for UI exploration — not verified compensation.</p></div></div>
+          <div class="demo-warning"><span class="icon">warning</span><p><strong>SYNTHETIC DEMO DATA — NOT ACTUAL SALARIES.</strong> These randomized 2.5–15.0 LPA values are illustrative only. They are kept in a separate demo file and must not be used for decisions or represented as real student offers.</p></div>
+          <div class="salary-kpi-grid">
+            <article class="salary-kpi"><small>Demo average</small><strong id="salary-average">Loading…</strong><span>Illustrative only</span></article>
+            <article class="salary-kpi"><small>Demo highest</small><strong id="salary-highest">Loading…</strong><span>Illustrative only</span></article>
+            <article class="salary-kpi"><small>Demo records</small><strong id="salary-count">Loading…</strong><span>Randomized values</span></article>
+          </div>
+          <section class="panel salary-chart-panel"><div class="panel-heading"><div><h2>Demo salary distribution</h2><p>Random values grouped into illustrative LPA ranges.</p></div><span class="data-badge"><span class="icon">science</span> Synthetic</span></div><div class="salary-histogram" id="salary-distribution"><p class="loading-note">Loading demo salaries…</p></div></section>
+          <div class="salary-detail-grid">
+            <section class="panel table-panel"><div class="panel-heading"><div><h2>Demo average by year</h2><p>Randomized values; not actual packages.</p></div></div><div class="table-scroll"><table><thead><tr><th>Academic year</th><th>Demo average LPA</th><th>Highest demo LPA</th><th>Records</th></tr></thead><tbody id="salary-year-table"></tbody></table></div></section>
+            <section class="panel table-panel"><div class="panel-heading"><div><h2>Demo average by department</h2><p>Randomized values; not actual packages.</p></div></div><div class="table-scroll"><table><thead><tr><th>Department</th><th>Demo average LPA</th><th>Highest demo LPA</th><th>Records</th></tr></thead><tbody id="salary-branch-table"></tbody></table></div></section>
+            <section class="panel table-panel"><div class="panel-heading"><div><h2>Demo average by recruiter</h2><p>Randomized values; not actual packages.</p></div></div><div class="table-scroll"><table><thead><tr><th>Recruiter</th><th>Demo average LPA</th><th>Highest demo LPA</th><th>Records</th></tr></thead><tbody id="salary-company-table"></tbody></table></div></section>
+          </div>
+        </section>
+
+        <section class="view" id="view-ai-insights" data-view="ai-insights" hidden>
+          <div class="page-heading"><span class="panel-icon icon">auto_awesome</span><div><h1>AI Placement Insights</h1><p>Grounded summaries from the existing PlaceTrends analytics and agent router.</p></div></div>
+          <div class="insight-list" id="insight-list"><p class="loading-note">Loading dataset insights…</p></div>
+          <section class="panel ai-prompt-panel"><div class="panel-heading"><div><h2>Ask PlaceTrends AI</h2><p>Queries are handled by the existing Python agent router.</p></div></div><form class="chat-form" data-chat-form><input type="text" data-chat-input placeholder="Ask about placements, recruiters, branches…" aria-label="Ask about placement data" /><button class="send-button" type="submit" aria-label="Send question"><span class="icon">send</span></button></form><div class="answer-box" data-chat-answer aria-live="polite">Ask a question to get a dataset-grounded answer.</div></section>
+        </section>
+
+        <section class="view" id="view-about" data-view="about" hidden>
+          <div class="page-heading"><span class="panel-icon icon">info</span><div><h1>About PlaceTrends</h1><p>Explore · Analyse · Achieve</p></div></div>
+          <section class="panel about-panel"><h2>Placement intelligence for MIT Mysore</h2><p>PlaceTrends brings multi-year placement records, recruiter participation, department breakdowns, and an AI-powered placement assistant into one dashboard.</p><div class="about-grid"><article><span class="icon">source</span><h3>Dataset grounded</h3><p>Dashboard counts are calculated from the processed institutional placement records.</p></article><article><span class="icon">shield</span><h3>Transparent metrics</h3><p>Random salary examples are separately labeled as synthetic; verified salary and placement-rate data remain unavailable.</p></article><article><span class="icon">smart_toy</span><h3>Existing AI agents</h3><p>Questions use the project’s current Python router and agent implementations.</p></article></div></section>
+        </section>
+
+        <div class="data-status" id="data-status" role="status" hidden></div>
+      </main>
+
+      <aside class="assistant-panel" id="assistant-panel">
+        <div class="assistant-head">
+          <span class="assistant-mark icon">auto_awesome</span>
+          <div><strong>PlaceTrends AI Agent</strong><small><i></i> Online</small><p>Your smart assistant for placement insights.</p></div>
+          <button type="button" id="assistant-close" class="assistant-close" aria-label="Collapse assistant"><span class="icon">close</span></button>
+        </div>
+        <div class="assistant-robot" aria-hidden="true"><div class="bot-halo"></div><div class="bot-antenna"></div><div class="bot-head"><i></i><i></i><b></b></div><div class="bot-body"><span>✦</span></div></div>
+        <div class="assistant-messages">
+          <div class="message-bubble">Hello! I'm your PlaceTrends AI Agent. Ask me about placements, companies, departments, or available data.</div>
+          <div class="answer-box assistant-answer" data-chat-answer aria-live="polite"></div>
+        </div>
+        <div class="suggestions">
+          <button type="button" class="suggestion" data-question="Which company has the most placement records?"><span class="icon">business_center</span>Top recruiters in the dataset?</button>
+          <button type="button" class="suggestion" data-question="Compare placement records across academic years."><span class="icon">trending_up</span>Placement trends by year?</button>
+          <button type="button" class="suggestion" data-question="Compare placement records across branches."><span class="icon">school</span>Department comparison?</button>
+          <button type="button" class="suggestion" data-question="Is salary data available in the placement dataset?"><span class="icon">payments</span>Is salary data available?</button>
+        </div>
+        <div class="voice-card"><div class="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="voice-button" type="button" aria-label="Voice input unavailable"><span class="icon">mic</span></button><div class="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>Voice input unavailable</small></div>
+        <form class="chat-form assistant-form" data-chat-form><label class="sr-only" for="assistant-input">Type your query</label><input id="assistant-input" type="text" data-chat-input placeholder="Type your query…" /><button class="send-button" type="submit" aria-label="Send question"><span class="icon">send</span></button></form>
+      </aside>
+    </div>
+    <footer class="footer"><span>PlaceTrends — AI-powered placement insights</span><span>Data: <b>processed_placements.csv</b> · No invented metrics</span></footer>
+    <script src="/dashboard.js" defer></script>
+  </body>
+</html>

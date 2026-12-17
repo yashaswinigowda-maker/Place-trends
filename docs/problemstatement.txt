@@ -30,7 +30,7 @@ Academic years:
 - 2025–26
 Branches covered:
 - Computer Science and Engineering (CSE).
-- Information Technology (IT).
+- Information Science (IS).
 - Electronics and Communication Engineering (ECE).
 - Electrical and Electronics Engineering (EEE).
 - Mechanical Engineering (MECH).
@@ -51,7 +51,7 @@ The dataset is the single source of truth.
 4. Retrieve relevant placement records using RAG or an appropriate dataset-based retrieval pipeline.
 5. Analyse placement information across the following dimensions:
 YEAR-WISE ANALYSIS: Analyse placement trends across all four academic years and identify changes in recruitment patterns.
-BRANCH-WISE ANALYSIS: Compare placement performance across CSE, IT, ECE, EEE and MECH.
+BRANCH-WISE ANALYSIS: Compare placement performance across CSE, ISE, ECE, EEE and MECH.
 COMPANY-WISE ANALYSIS: Analyse company recruitment records and identify companies with the highest recruitment activity.
 TOP RECRUITERS: Identify the top 10 recruiting companies based on actual dataset records.
 CONTINUOUS RECRUITERS: Identify companies that recruited continuously across all four academic years.

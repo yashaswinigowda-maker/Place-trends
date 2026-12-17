@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from threading import Lock
 import chromadb
 from fastembed import TextEmbedding
 import pandas as pd
@@ -44,6 +45,8 @@ _EMBEDDER: TextEmbedding | None = None
 _COLLECTION = None
 _DF: pd.DataFrame | None = None
 _DF_PATH: Path | None = None
+_EMBEDDER_LOCK = Lock()
+_COLLECTION_LOCK = Lock()
 
 
 def _base_dir() -> Path:
@@ -54,10 +57,16 @@ def get_embedder() -> TextEmbedding:
     """Lazy-load FastEmbed on first request to keep startup RAM low on Render."""
     global _EMBEDDER
     if _EMBEDDER is None:
-        import os
+        with _EMBEDDER_LOCK:
+            if _EMBEDDER is None:
+                import os
 
-        cache_dir = os.getenv("FASTEMBED_CACHE_PATH")
-        _EMBEDDER = TextEmbedding(model_name=MODEL_NAME, cache_dir=cache_dir) if cache_dir else TextEmbedding(model_name=MODEL_NAME)
+                cache_dir = os.getenv("FASTEMBED_CACHE_PATH")
+                _EMBEDDER = (
+                    TextEmbedding(model_name=MODEL_NAME, cache_dir=cache_dir)
+                    if cache_dir
+                    else TextEmbedding(model_name=MODEL_NAME)
+                )
     return _EMBEDDER
 
 
@@ -65,21 +74,25 @@ def get_collection(chroma_dir: Path | None = None):
     """Load persistent ChromaDB collection, rebuilding from committed chunks if missing on ephemeral disk."""
     global _COLLECTION
     if _COLLECTION is None:
-        path = chroma_dir or (_base_dir() / "data" / "chroma")
-        client = chromadb.PersistentClient(path=str(path))
-        existing = [c.name for c in client.list_collections()]
-        if COLLECTION_NAME not in existing:
-            chunks_path = _base_dir() / "data" / "processed" / "placement_chunks.jsonl"
-            if not chunks_path.exists():
-                raise FileNotFoundError(f"Chroma collection '{COLLECTION_NAME}' missing and chunks file not found: {chunks_path}")
-            try:
-                from src.build_vector_db import build_chroma_db
-            except ImportError:
-                from build_vector_db import build_chroma_db
+        with _COLLECTION_LOCK:
+            if _COLLECTION is None:
+                path = chroma_dir or (_base_dir() / "data" / "chroma")
+                client = chromadb.PersistentClient(path=str(path))
+                existing = [c.name for c in client.list_collections()]
+                if COLLECTION_NAME not in existing:
+                    chunks_path = _base_dir() / "data" / "processed" / "placement_chunks.jsonl"
+                    if not chunks_path.exists():
+                        raise FileNotFoundError(
+                            f"Chroma collection '{COLLECTION_NAME}' missing and chunks file not found: {chunks_path}"
+                        )
+                    try:
+                        from src.build_vector_db import build_chroma_db
+                    except ImportError:
+                        from build_vector_db import build_chroma_db
 
-            build_chroma_db(chunks_path, path, reset=True)
-            client = chromadb.PersistentClient(path=str(path))
-        _COLLECTION = client.get_collection(name=COLLECTION_NAME)
+                    build_chroma_db(chunks_path, path, reset=True)
+                    client = chromadb.PersistentClient(path=str(path))
+                _COLLECTION = client.get_collection(name=COLLECTION_NAME)
     return _COLLECTION
 
 

@@ -40,12 +40,11 @@ The dataset consists of four years of college placement records prepared from th
 - `2024–25`
 - `2025–26`
 
-### Engineering Branches Covered
-- Computer Science and Engineering (`CSE`)
-- Information Technology (`IT`)
-- Electronics and Communication Engineering (`ECE`)
-- Electrical and Electronics Engineering (`EEE`)
-- Mechanical Engineering (`MECH`)
+### Department Values Present in the Processed Dataset
+
+Use the values in `data/processed/processed_placements.csv` as the source of truth instead of assuming a fixed five-branch list. The checked-in dataset currently contains these department labels: `AI`, `BCA`, `BS`, `CB`, `CIVIL`, `CSBS`, `CSDS`, `CSE`, `CSE-AI`, `DS`, `ECE`, `ISE`, `MBA`, `MCA`, and `MECH`.
+
+The processed placement records do not contain salary/package values or the total eligible graduating-student population. Highest/average package and placement-rate metrics must therefore be shown as unavailable unless verified data fields are added to the source dataset.
 
 ### Data Handling Rules
 - Inspect the actual Excel/CSV workbook structure before implementation; identify all available sheets and columns.
@@ -161,7 +160,7 @@ Build a modern, clean, and responsive Streamlit application containing:
 ## 9. Definition of Done
 
 The project is complete when:
-1. Users can analyse placement records across all four academic years (`2022–23` to `2025–26`) and all five branches (`CSE`, `IT`, `ECE`, `EEE`, `MECH`).
+1. Users can analyse placement records across all four academic years (`2022–23` to `2025–26`) and every department value present in the processed dataset.
 2. Natural-language placement questions are understood and answered via RAG + deterministic Pandas calculations.
 3. Year-wise, branch-wise, company-wise, top 10, continuous, and newly visited recruiter analyses are accurate and backed by dataset evidence.
 4. Insufficient/missing data is handled gracefully with zero fabricated statistics.

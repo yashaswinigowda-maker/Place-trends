@@ -482,7 +482,7 @@ div[data-testid="stDataFrame"] {{
 }}
 /* Futuristic Midnight Navy & Violet/Cyan Glassmorphism Theme */
 [data-testid="stSidebar"] {{ display: none !important; }}
-[data-testid="stAppViewContainer"], .stApp {{
+[data-testid="stAppViewContainer"], [data-testid="stMain"], section.main, .stApp {{
   background: {"radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.28), transparent 38%), radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.20), transparent 35%), linear-gradient(135deg, #070B1E 0%, #0E1333 50%, #15123B 100%)" if dark_mode else "#F1F5F9"} !important;
   color: {"#F8FAFC" if dark_mode else "#0F172A"} !important;
 }}
