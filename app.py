@@ -56,13 +56,14 @@ NAV_GROUPS = [
     (
         "Main",
         [
-            "Overview",
-            "Year Analysis",
+            "Home",
+            "Analytics",
+            "Companies",
+            "Students",
             "Departments",
-            "Recruiters",
-            "Salary Insights",
-            "AI Analyst",
-            "Reports",
+            "Salaries",
+            "AI Insights",
+            "About",
         ],
     ),
 ]
@@ -896,6 +897,8 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
+        if st.session_state["nav_section"] not in NAV_SECTIONS:
+            st.session_state["nav_section"] = "Home"
         nav = st.session_state["nav_section"]
         idx_counter = 0
         for group_name, sections in NAV_GROUPS:
@@ -939,13 +942,16 @@ def main() -> None:
         st.rerun()
 
     st.markdown(
-        '<div style="background:#101B35;padding:16px 24px;border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">'
+        '<div style="background:rgba(15,20,52,0.88);border:1px solid rgba(139,92,246,0.35);padding:12px 20px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">'
         '<div style="display:flex;align-items:center;gap:10px;">'
-        '<span style="background:#2563EB;color:#FFFFFF;padding:6px 10px;border-radius:8px;font-size:16px;">🎓</span>'
-        '<span style="color:#FFFFFF;font-size:18px;font-weight:700;">PlaceTrends</span>'
+        '<span style="background:linear-gradient(135deg,#8B5CF6,#38BDF8);color:#FFFFFF;padding:6px 10px;border-radius:10px;font-size:16px;">📈</span>'
+        '<div><div style="color:#FFFFFF;font-size:17px;font-weight:700;line-height:1.1;">PlaceTrends</div>'
+        '<div style="color:#94A3B8;font-size:11px;">Explore · Analyse · Achieve</div></div>'
         '</div>'
-        '<span style="background:#172554;color:#34D399;border:1px solid #14B8A6;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;">2025–26</span>'
-        '</div>',
+        '<div style="display:flex;align-items:center;gap:10px;">'
+        '<span style="background:#1E293B;color:#38BDF8;border:1px solid rgba(56,189,248,0.4);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;">AY 2025–26 (In Progress)</span>'
+        '<span style="background:linear-gradient(135deg,#6366F1,#EC4899);color:#FFFFFF;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;">YT · Yashaswini T Y</span>'
+        '</div></div>',
         unsafe_allow_html=True,
     )
     nav_cols = st.columns(len(NAV_SECTIONS))
@@ -986,43 +992,101 @@ def main() -> None:
 
     kpis = compute_kpis(filtered_df, df)
 
-    if nav == "Overview":
+    main_col, ai_col = st.columns([2.6, 1.05], gap="large")
+
+    with ai_col:
         st.markdown(
-            '<div style="background:#101B35;color:#FFFFFF;padding:28px 32px;border-radius:16px;margin-bottom:20px;">'
-            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">'
-            '<span style="font-weight:700;font-size:18px;color:#FFFFFF;">🎓 PlaceTrends</span>'
-            '<span style="background:#172554;color:#93C5FD;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;">AY 2025–26 (In Progress)</span>'
+            '<div style="background:rgba(17,22,56,0.85);border:1px solid rgba(139,92,246,0.45);border-radius:16px;padding:16px;margin-bottom:10px;">'
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">'
+            '<span style="font-weight:700;font-size:15px;color:#FFFFFF;">✨ PlaceTrends AI Agent</span>'
+            '<span style="color:#34D399;font-size:11px;font-weight:600;">● Online</span>'
             '</div>'
-            '<h1 style="color:#FFFFFF;font-size:32px;font-weight:800;margin:0 0 8px 0;">Four Years of Placement Intelligence</h1>'
-            '<p style="color:#CBD5E1;font-size:15px;margin:0;">Explore college placement performance, recruiter trends and salary insights from 2022–23 to 2025–26.</p>'
+            '<div style="font-size:12px;color:#CBD5E1;">Your smart assistant for placement insights!</div>'
             '</div>',
             unsafe_allow_html=True,
         )
-        render_overview(filtered_df, df, kpis, dark_mode)
-    elif nav == "Year Analysis":
-        render_year_placements(filtered_df, dark_mode)
-    elif nav == "Departments":
-        render_branch_placements(filtered_df, dark_mode)
-    elif nav == "Recruiters":
-        render_recruiters_company(filtered_df, dark_mode)
-        st.divider()
-        render_top10_recruiters(filtered_df, dark_mode)
-        st.divider()
-        render_continuous_and_new(filtered_df)
-    elif nav == "Salary Insights":
-        demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
-        sal_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
-        render_salary_insights(sal_df, dark_mode)
-    elif nav == "AI Analyst":
-        tab_chat, tab_copilot = st.tabs(["PlaceTrends AI Analyst", "Copilot Tools (Retention, Root-Cause & Forecast)"])
-        with tab_chat:
-            render_ai_assistant(sel_years, sel_branches, sel_companies, dark_mode)
-        with tab_copilot:
-            render_placement_copilot(filtered_df, df, dark_mode)
-    elif nav == "Reports":
-        demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
-        rec_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
-        render_records_and_reports(rec_df, df, kpis)
+        for chip_idx, chip_q in enumerate([
+            "What's the average package?",
+            "Top recruiters this year?",
+            "CSE placement trend?",
+            "Show me placement stats",
+        ]):
+            if st.button(chip_q, key=f"dock_chip_{chip_idx}", use_container_width=True):
+                st.session_state["dock_ai_query"] = chip_q
+
+        dock_q = st.text_input(
+            "Ask PlaceTrends AI",
+            key="dock_ai_query",
+            placeholder="Type your query...",
+            label_visibility="collapsed",
+        )
+        if st.button("Send Query", type="primary", key="dock_ai_send", use_container_width=True) and dock_q.strip():
+            with st.spinner("Analyzing placement data..."):
+                dres = route_query(dock_q.strip())
+            st.session_state["dock_ai_answer"] = dres.get("answer", "")
+            st.session_state["dock_ai_badge"] = dres.get("badge", "Verified against dataset")
+
+        if st.session_state.get("dock_ai_answer"):
+            st.caption(st.session_state.get("dock_ai_badge", "Verified against dataset"))
+            st.markdown(st.session_state["dock_ai_answer"])
+
+        render_voice_controls(summary_to_read=st.session_state.get("dock_ai_answer", ""), widget_id="pt_dock_voice")
+
+    with main_col:
+        if nav == "Home":
+            st.markdown(
+                '<div style="background:linear-gradient(120deg,#1E1B4B 0%,#312E81 55%,#0F172A 100%);border:1px solid rgba(139,92,246,0.45);color:#FFFFFF;padding:24px 28px;border-radius:16px;margin-bottom:16px;">'
+                '<div style="font-size:13px;color:#38BDF8;font-weight:600;margin-bottom:4px;">Welcome to</div>'
+                '<h1 style="color:#FFFFFF;font-size:32px;font-weight:800;margin:0 0 6px 0;">PlaceTrends</h1>'
+                '<p style="color:#CBD5E1;font-size:14px;margin:0;">Your AI-Powered Placement Insights Dashboard for MIT Mysore · Analyze. Plan. Get Placed.</p>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+            demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
+            sal_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
+            skpis = compute_salary_kpis(sal_df)["synthetic"]
+            k1, k2, k3, k4 = st.columns(4)
+            for col, label, val, accent in [
+                (k1, "Total Students Placed", f"{kpis['unique_students']:,}", "#8B5CF6"),
+                (k2, "Top Recruiters", f"{kpis['unique_companies']:,}", "#3B82F6"),
+                (k3, "Highest Package (Demo)", f"{skpis['max_lpa']:.2f} LPA" if skpis["max_lpa"] else "N/A", "#14B8A6"),
+                (k4, "Average Package (Demo)", f"{skpis['avg_lpa']:.2f} LPA" if skpis["avg_lpa"] else "N/A", "#EC4899"),
+            ]:
+                col.markdown(
+                    f'<div style="background:rgba(17,22,56,0.82);border:1px solid {accent};border-radius:14px;padding:14px 16px;">'
+                    f'<div style="font-size:12px;color:#CBD5E1;margin-bottom:4px;">{label}</div>'
+                    f'<div style="font-size:22px;font-weight:800;color:#FFFFFF;">{val}</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+            st.write("")
+            render_year_placements(filtered_df, dark_mode)
+        elif nav == "Analytics":
+            render_year_placements(filtered_df, dark_mode)
+        elif nav == "Companies":
+            render_recruiters_company(filtered_df, dark_mode)
+            st.divider()
+            render_top10_recruiters(filtered_df, dark_mode)
+            st.divider()
+            render_continuous_and_new(filtered_df)
+        elif nav == "Students":
+            demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
+            rec_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
+            render_records_and_reports(rec_df, df, kpis)
+        elif nav == "Departments":
+            render_branch_placements(filtered_df, dark_mode)
+        elif nav == "Salaries":
+            demo_csv = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
+            sal_df = pd.read_csv(demo_csv) if demo_csv.exists() else filtered_df
+            render_salary_insights(sal_df, dark_mode)
+        elif nav == "AI Insights":
+            tab_chat, tab_copilot = st.tabs(["PlaceTrends AI Analyst", "Copilot Tools (Retention, Root-Cause & Forecast)"])
+            with tab_chat:
+                render_ai_assistant(sel_years, sel_branches, sel_companies, dark_mode)
+            with tab_copilot:
+                render_placement_copilot(filtered_df, df, dark_mode)
+        elif nav == "About":
+            render_about()
 
     st.divider()
     st.caption(

@@ -480,39 +480,41 @@ div[data-testid="stDataFrame"] {{
         font-size: 22px !important;
     }}
 }}
-/* Professional Light & Dark Mode Design System */
+/* Futuristic Midnight Navy & Violet/Cyan Glassmorphism Theme */
 [data-testid="stSidebar"] {{ display: none !important; }}
 [data-testid="stAppViewContainer"], .stApp {{
-  background: {"#0B1220" if dark_mode else "#F1F5F9"} !important;
+  background: {"radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.28), transparent 38%), radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.20), transparent 35%), linear-gradient(135deg, #070B1E 0%, #0E1333 50%, #15123B 100%)" if dark_mode else "#F1F5F9"} !important;
   color: {"#F8FAFC" if dark_mode else "#0F172A"} !important;
 }}
 .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp span, .stApp label, .stApp li {{
   color: {"#F8FAFC" if dark_mode else "#0F172A"};
 }}
 .pt-page-head, .pt-kpi, .pt-insight, [data-testid="stMetric"], div[data-testid="stVerticalBlockBorderWrapper"] {{
-  background: {"#172338" if dark_mode else "#FFFFFF"} !important;
-  border: 1px solid {"#334155" if dark_mode else "#E2E8F0"} !important;
-  border-radius: 14px !important;
-  box-shadow: {"0 8px 24px rgba(0, 0, 0, 0.35)" if dark_mode else "0 4px 16px rgba(15, 23, 42, 0.06)"} !important;
+  background: {"rgba(17, 22, 56, 0.78)" if dark_mode else "#FFFFFF"} !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid {"rgba(139, 92, 246, 0.38)" if dark_mode else "#E2E8F0"} !important;
+  border-radius: 16px !important;
+  box-shadow: {"0 10px 32px rgba(4, 6, 20, 0.55)" if dark_mode else "0 4px 16px rgba(15, 23, 42, 0.06)"} !important;
 }}
 .pt-kpi:hover, .pt-insight:hover {{
-  border-color: {"#3B82F6" if dark_mode else "#2563EB"} !important;
+  border-color: {"#38BDF8" if dark_mode else "#2563EB"} !important;
   transform: translateY(-2px);
   transition: all 0.2s ease;
 }}
 .pt-kpi-label, .pt-kpi-sub, .stCaption, small {{ color: {"#CBD5E1" if dark_mode else "#475569"} !important; }}
-.pt-kpi-val {{ color: {"#F8FAFC" if dark_mode else "#0F172A"} !important; }}
+.pt-kpi-val {{ color: {"#FFFFFF" if dark_mode else "#0F172A"} !important; }}
 .stButton > button[kind="primary"] {{
-  background: {"#3B82F6" if dark_mode else "#2563EB"} !important;
+  background: linear-gradient(135deg, #8B5CF6, #EC4899) !important;
   color: #FFFFFF !important;
   border: none !important;
-  border-radius: 10px !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
 }}
 .stButton > button[kind="secondary"] {{
-  background: {"#1E2D45" if dark_mode else "#FFFFFF"} !important;
-  color: {"#F8FAFC" if dark_mode else "#0F172A"} !important;
-  border: 1px solid {"#334155" if dark_mode else "#E2E8F0"} !important;
-  border-radius: 10px !important;
+  background: {"rgba(24, 31, 74, 0.85)" if dark_mode else "#FFFFFF"} !important;
+  color: {"#E2E8F0" if dark_mode else "#0F172A"} !important;
+  border: 1px solid {"rgba(139, 92, 246, 0.35)" if dark_mode else "#E2E8F0"} !important;
+  border-radius: 999px !important;
 }}
 </style>
 """
