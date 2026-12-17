@@ -882,6 +882,10 @@ def render_records_and_reports(filtered_df: pd.DataFrame, full_df: pd.DataFrame,
         render_kpi_card(d4, "award", CHART_PALETTE[2], "Valid Cleaned Rows", dq["valid_cleaned_rows"], f"{dq['extraction_errors']} extraction errors")
 
 
+def _set_nav(section: str) -> None:
+    st.session_state["nav_section"] = section
+
+
 def main() -> None:
     df = load_dataset()
 
