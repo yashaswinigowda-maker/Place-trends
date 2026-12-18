@@ -219,25 +219,28 @@
       <aside class="assistant-panel" id="assistant-panel">
         <div class="assistant-head">
           <span class="assistant-mark icon">auto_awesome</span>
-          <div><strong>PlaceTrends AI Agent</strong><small><i></i> Online</small><p>Your smart assistant for placement insights.</p></div>
+          <div><strong>PlaceTrends AI Agent</strong><small id="assistant-status"><i></i> Online</small><p>Your smart assistant for verified placement insights.</p></div>
+          <button type="button" id="new-chat-button" class="assistant-close" aria-label="Clear conversation" title="Clear conversation"><span class="icon">delete_sweep</span></button>
           <button type="button" id="assistant-close" class="assistant-close" aria-label="Collapse assistant"><span class="icon">close</span></button>
         </div>
         <div class="assistant-robot" aria-hidden="true"><div class="bot-halo"></div><div class="bot-antenna"></div><div class="bot-head"><i></i><i></i><b></b></div><div class="bot-body"><span>✦</span></div></div>
-        <div class="assistant-messages">
+        <div class="assistant-messages" id="assistant-messages" aria-live="polite" aria-relevant="additions text">
           <div class="message-bubble">Hello! I'm your PlaceTrends AI Agent. Ask me about placements, companies, departments, or available data.</div>
-          <div class="answer-box assistant-answer" data-chat-answer aria-live="polite"></div>
         </div>
-        <div class="suggestions">
-          <button type="button" class="suggestion" data-question="Which company has the most placement records?"><span class="icon">business_center</span>Top recruiters in the dataset?</button>
-          <button type="button" class="suggestion" data-question="Compare placement records across academic years."><span class="icon">trending_up</span>Placement trends by year?</button>
-          <button type="button" class="suggestion" data-question="Compare placement records across branches."><span class="icon">school</span>Department comparison?</button>
-          <button type="button" class="suggestion" data-question="Is salary data available in the placement dataset?"><span class="icon">payments</span>Is salary data available?</button>
+        <div class="voice-card" id="voice-card" data-voice-state="IDLE">
+          <div class="voice-orbit" aria-hidden="true"><div class="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <button id="voice-button" type="button" aria-label="Start voice input" title="Start voice input"><span class="icon">mic</span></button>
+          <button id="voice-stop" type="button" class="voice-stop" aria-label="Stop listening" title="Stop listening" hidden><span class="icon">stop</span></button>
+          <div class="voice-orbit" aria-hidden="true"><div class="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <small id="voice-status" role="status">Ready to listen</small>
         </div>
-        <div class="voice-card"><div class="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="voice-button" type="button" aria-label="Voice input unavailable"><span class="icon">mic</span></button><div class="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>Voice input unavailable</small></div>
+        <div class="voice-error" id="voice-error" role="alert" hidden></div>
         <form class="chat-form assistant-form" data-chat-form><label class="sr-only" for="assistant-input">Type your query</label><input id="assistant-input" type="text" data-chat-input placeholder="Type your query…" /><button class="send-button" type="submit" aria-label="Send question"><span class="icon">send</span></button></form>
       </aside>
     </div>
     <footer class="footer"><span>PlaceTrends — AI-powered placement insights</span><span>Data: <b>processed_placements.csv</b> · No invented metrics</span></footer>
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
     <script src="/dashboard.js" defer></script>
   </body>
 </html>

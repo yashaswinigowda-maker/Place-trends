@@ -1059,13 +1059,11 @@ def main() -> None:
                         unsafe_allow_html=True,
                     )
                 else:
-                    st.markdown(
-                        f'<div style="display:flex;align-items:flex-start;gap:6px;margin:6px 0;">'
-                        f'{avatar_img}'
-                        f'<div style="background:rgba(30,41,59,0.85);border:1px solid rgba(139,92,246,0.3);color:#F8FAFC;padding:8px 12px;border-radius:14px 14px 14px 2px;max-width:88%;font-size:12.5px;">{msg["content"]}</div>'
-                        f'</div>',
-                        unsafe_allow_html=True,
-                    )
+                    c_av, c_msg = st.columns([0.14, 0.86])
+                    with c_av:
+                        st.markdown(avatar_img, unsafe_allow_html=True)
+                    with c_msg:
+                        st.markdown(msg["content"])
 
         def _send_dock_message(q_text: str) -> None:
             q_clean = (q_text or "").strip()
@@ -1078,16 +1076,6 @@ def main() -> None:
             st.session_state["dock_chat_history"].append({"role": "assistant", "content": ans})
             st.session_state["dock_ai_answer"] = ans
             st.session_state["dock_ai_badge"] = dres.get("badge", "Verified against dataset")
-
-        for chip_idx, chip_q in enumerate([
-            "What's the average package?",
-            "Top recruiters this year?",
-            "CSE placement trend?",
-            "Show me placement statistics.",
-        ]):
-            if st.button(chip_q, key=f"dock_chip_{chip_idx}", use_container_width=True):
-                _send_dock_message(chip_q)
-                st.rerun()
 
         dock_q = st.text_input(
             "Ask PlaceTrends AI",

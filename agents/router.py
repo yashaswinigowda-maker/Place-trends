@@ -201,6 +201,29 @@ def route_query(
         skpis = compute_salary_kpis(sal_df)
         ver = skpis["verified"]
         syn = skpis["synthetic"]
+        if re.search(r"\b(available|availability|whether|actual|verified)\b", query, re.IGNORECASE):
+            if ver["count"]:
+                raw_ans = (
+                    "Verified salary data is available in the placement records.\n"
+                    f"There are {ver['count']} verified salary entries.\n"
+                    "Source: verified PlaceTrends placement records."
+                )
+            else:
+                raw_ans = (
+                    "Verified salary data is not available in the placement records.\n"
+                    f"There are {ver['count']} verified salary entries; synthetic demo values are not actual compensation.\n"
+                    "Source: verified PlaceTrends placement records."
+                )
+            verified = Verifier.verify_response(raw_ans, df)
+            return {
+                "status": "ok",
+                "intent": intent,
+                "answer": verified["answer"],
+                "badge": verified["badge"],
+                "agent_trace": trace + ["Analytics: verified_salary_availability", "Verifier: approved"],
+                "data": {"verified_salary_records": ver["count"]},
+                "retrieved": {"matched": True, "filters": {}, "stats": {"verified_salary_records": ver["count"]}, "results": []},
+            }
         bsal = branch_salary_summary(sal_df, "Synthetic")
         csal = company_salary_summary(sal_df, "Synthetic")
         branch_lines = "\n".join(

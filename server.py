@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,6 +28,7 @@ BASE_DIR = Path(__file__).resolve().parent
 INDEX_PATH = BASE_DIR / "UI" / "neon_dashboard.html"
 UI_DIR = BASE_DIR / "UI"
 DEMO_SALARY_PATH = BASE_DIR / "data" / "processed" / "processed_placements_with_demo_salary.csv"
+logger = logging.getLogger("placetrends.server")
 
 
 def _frame_records(frame) -> list[dict]:
@@ -175,7 +177,22 @@ class PlaceTrendsHandler(BaseHTTPRequestHandler):
         if not query:
             self._send_json(400, {"error": "Query is required"})
             return
-        res = route_query(query)
+        try:
+            res = route_query(query)
+        except Exception:
+            logger.exception("Placement assistant request failed")
+            self._send_json(500, {"error": "The PlaceTrends AI backend is temporarily unavailable."})
+            return
+        retrieved = res.get("retrieved") or {}
+        source_files = []
+        for item in retrieved.get("results", []):
+            metadata = item.get("metadata") or {}
+            source = metadata.get("source_files") or metadata.get("source_file")
+            if isinstance(source, str):
+                source_files.extend(part.strip() for part in source.split(",") if part.strip())
+            elif isinstance(source, list):
+                source_files.extend(str(part).strip() for part in source if str(part).strip())
+        source_files = list(dict.fromkeys(source_files))[:3]
         self._send_json(
             200,
             {
@@ -183,6 +200,10 @@ class PlaceTrendsHandler(BaseHTTPRequestHandler):
                 "intent": res.get("intent"),
                 "answer": res.get("answer"),
                 "badge": res.get("badge"),
+                "evidence": {
+                    "matched": bool(retrieved.get("matched", res.get("status") not in {"no_match", "blocked_input"})),
+                    "source_files": source_files,
+                },
             },
         )
 

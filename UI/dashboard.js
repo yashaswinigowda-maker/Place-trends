@@ -5,6 +5,12 @@
   var colors = ["#a63aff", "#13d8eb", "#ffba32", "#4386ff", "#17c4ad", "#eb4cae"];
   var routeNames = ["home", "analytics", "companies", "students", "departments", "salaries", "ai-insights", "about"];
   var numberFormat = new Intl.NumberFormat("en-US");
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = null;
+  var recognitionActive = false;
+  var recognitionToken = 0;
+  var finalTranscript = "";
+  var voiceTranscriptPending = false;
 
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
@@ -262,15 +268,219 @@
     renderInsights();
   }
 
-  function showAnswer(target, text, isError) {
-    target.textContent = text;
-    target.classList.toggle("error-message", Boolean(isError));
+  function setVoiceState(nextState, message) {
+    var card = document.getElementById("voice-card");
+    var status = document.getElementById("voice-status");
+    var error = document.getElementById("voice-error");
+    var stop = document.getElementById("voice-stop");
+    if (!card || !status) return;
+    card.dataset.voiceState = nextState;
+    card.classList.toggle("voice-listening", nextState === "LISTENING");
+    card.classList.toggle("voice-processing", nextState === "PROCESSING");
+    card.classList.toggle("voice-speaking", nextState === "SPEAKING");
+    card.classList.toggle("voice-error-state", nextState === "ERROR");
+    status.textContent = message || ({
+      IDLE: "Ready to listen",
+      LISTENING: "Listening… Speak now",
+      PROCESSING: "Processing your question…",
+      SPEAKING: "Speaking answer…",
+      ERROR: "Voice unavailable"
+    }[nextState] || "Ready to listen");
+    error.hidden = nextState !== "ERROR";
+    error.textContent = nextState === "ERROR" ? (message || "Voice input is unavailable.") : "";
+    stop.hidden = nextState !== "LISTENING";
+  }
+
+  function styleChatTables(container) {
+    container.querySelectorAll("table").forEach(function (table) {
+      if (!table.parentElement.classList.contains("chat-table-scroll")) {
+        var wrapper = document.createElement("div");
+        wrapper.className = "chat-table-scroll";
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      }
+      table.classList.add("chat-table");
+      var rows = Array.from(table.rows);
+      if (!rows.length) return;
+      var headers = Array.from(rows[0].cells);
+      headers.forEach(function (header, columnIndex) {
+        var cells = rows.slice(1).map(function (row) { return row.cells[columnIndex]; }).filter(Boolean);
+        var headingSuggestsNumber = /\b(records?|count|students?|companies|recruiters|share|percent|salary|lpa|offers)\b/i.test(header.textContent);
+        var cellsAreNumeric = cells.length && cells.every(function (cell) {
+          return /^[-+]?[$₹]?\s*[\d,]+(?:\.\d+)?\s*(?:%|lpa|offers?|records?)?$/i.test(cell.textContent.trim());
+        });
+        if (headingSuggestsNumber || cellsAreNumeric) {
+          header.classList.add("numeric-cell");
+          cells.forEach(function (cell) { cell.classList.add("numeric-cell"); });
+        }
+      });
+    });
+  }
+
+  function renderMarkdown(target, markdown) {
+    if (!window.marked || !window.DOMPurify) {
+      target.textContent = "This answer could not be safely formatted. Please try again.";
+      return false;
+    }
+    var renderer = new window.marked.Renderer();
+    renderer.html = function () { return ""; };
+    var rendered = window.marked.parse(markdown, { gfm: true, breaks: true, renderer: renderer });
+    target.innerHTML = window.DOMPurify.sanitize(rendered, { USE_PROFILES: { html: true } });
+    styleChatTables(target);
+    return true;
+  }
+
+  function addSpeechControls(container) {
+    var controls = document.createElement("div");
+    controls.className = "speech-controls";
+    controls.setAttribute("aria-label", "Answer playback controls");
+    [
+      ["play", "replay", "Replay answer"],
+      ["pause", "pause", "Pause speech"],
+      ["resume", "play_arrow", "Resume speech"],
+      ["stop", "stop", "Stop speech"]
+    ].forEach(function (item) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "speech-control";
+      button.dataset.speechAction = item[0];
+      button.setAttribute("aria-label", item[2]);
+      button.title = item[2];
+      button.innerHTML = '<span class="icon">' + item[1] + "</span>";
+      controls.appendChild(button);
+    });
+    container.appendChild(controls);
+  }
+
+  function renderAnswer(target, result) {
+    target.replaceChildren();
+    target.classList.remove("error-message");
+    var body = document.createElement("div");
+    body.className = "chat-answer-body";
+    renderMarkdown(body, result.answer);
+    target.appendChild(body);
+
+    var meta = document.createElement("div");
+    meta.className = "answer-meta";
+    var evidenceMatched = !result.evidence || result.evidence.matched !== false;
+    var verification = evidenceMatched ? (result.badge || "Verified against dataset") : "No matching placement evidence";
+    var sources = result.evidence && Array.isArray(result.evidence.source_files)
+      ? result.evidence.source_files
+      : [];
+    meta.textContent = evidenceMatched
+      ? verification + (sources.length ? " · Source: " + sources.join(", ") : " · Source: verified PlaceTrends placement records")
+      : verification;
+    if (result.status === "llm_error" || result.status === "missing_api_key") {
+      meta.textContent += " · AI narrative unavailable; showing verified local results";
+    }
+    target.appendChild(meta);
+    addSpeechControls(target);
+  }
+
+  function appendUserMessage(messages, text) {
+    var bubble = document.createElement("div");
+    bubble.className = "message-bubble user-message";
+    bubble.textContent = text;
+    messages.appendChild(bubble);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function appendAssistantMessage(messages, result) {
+    var row = document.createElement("div");
+    row.className = "assistant-message-row";
+    var bubble = document.createElement("div");
+    bubble.className = "answer-box assistant-answer";
+    row.appendChild(bubble);
+    renderAnswer(bubble, result);
+    messages.appendChild(row);
+    messages.scrollTop = messages.scrollHeight;
+    return bubble.querySelector(".chat-answer-body");
+  }
+
+  function getSpokenAnswer(answerBody) {
+    var content = answerBody.cloneNode(true);
+    content.querySelectorAll(".speech-controls, .answer-meta").forEach(function (element) { element.remove(); });
+    var tableSummaries = [];
+    content.querySelectorAll("table").forEach(function (table) {
+      var rows = Array.from(table.rows);
+      var headers = rows.length ? Array.from(rows[0].cells).map(function (cell) { return cell.textContent.trim(); }) : [];
+      rows.slice(1).forEach(function (row) {
+        var values = Array.from(row.cells).map(function (cell) { return cell.textContent.trim(); });
+        if (values.length < 2) return;
+        var metric = headers[1] || headers.slice(1).join(", ");
+        var label = values[0];
+        var value = values[1];
+        if (/records?|offers?|count|placements?/i.test(metric)) {
+          var additionalMetrics = headers.slice(2).map(function (header, index) {
+            return values[index + 2] ? header + ": " + values[index + 2] : "";
+          }).filter(Boolean);
+          tableSummaries.push(label + " has " + value + " " + metric.toLowerCase() +
+            (additionalMetrics.length ? ", " + additionalMetrics.join(", ") : "") + ".");
+        } else {
+          tableSummaries.push(label + ": " + headers.slice(1).map(function (header, index) {
+            return header + " " + (values[index + 1] || "");
+          }).join(", ") + ".");
+        }
+      });
+      table.remove();
+    });
+    var prose = content.textContent.replace(/<\/?[a-z][^>]*>/gi, "").replace(/\s+/g, " ").trim();
+    return [prose].concat(tableSummaries).filter(Boolean).join(" ");
+  }
+
+  function speakAnswer(text) {
+    if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
+      setVoiceState("ERROR", "Speech playback is unavailable in this browser. Text chat still works.");
+      return;
+    }
+    if (!text.trim()) {
+      setVoiceState("ERROR", "There is no answer text to read aloud.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    var utterance = new window.SpeechSynthesisUtterance(text);
+    utterance.lang = "en-IN";
+    var voices = window.speechSynthesis.getVoices();
+    var englishVoice = voices.find(function (voice) { return /^en(-|_)/i.test(voice.lang); });
+    if (englishVoice) utterance.voice = englishVoice;
+    utterance.onstart = function () { setVoiceState("SPEAKING"); };
+    utterance.onend = function () { setVoiceState("IDLE"); };
+    utterance.onerror = function (event) {
+      if (event.error !== "canceled" && event.error !== "interrupted") {
+        setVoiceState("ERROR", "Speech playback failed. You can still read the answer.");
+      }
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function setAssistantStatus(isOnline) {
+    var status = document.getElementById("assistant-status");
+    if (!status) return;
+    status.classList.toggle("assistant-offline", !isOnline);
+    status.lastChild.textContent = isOnline ? " Online" : " Offline";
   }
 
   async function askAgent(query, form) {
-    var answerTargets = document.querySelectorAll("[data-chat-answer]");
-    answerTargets.forEach(function (target) { showAnswer(target, "Checking the placement data…", false); });
+    var isAssistant = form.classList.contains("assistant-form");
+    var messages = document.getElementById("assistant-messages");
+    var target = form.parentElement.querySelector("[data-chat-answer]");
+    var input = form.querySelector("[data-chat-input]");
     var submit = form.querySelector('button[type="submit"]');
+    var fromVoice = isAssistant && voiceTranscriptPending;
+    if (!query.trim() || recognitionActive) return;
+
+    if (isAssistant) {
+      appendUserMessage(messages, query);
+      var loading = document.createElement("div");
+      loading.className = "assistant-message-row loading-message";
+      loading.textContent = "Analysing verified placement records…";
+      messages.appendChild(loading);
+      messages.scrollTop = messages.scrollHeight;
+    } else {
+      target.textContent = "Checking the placement data…";
+      target.classList.remove("error-message");
+    }
+    if (fromVoice) setVoiceState("PROCESSING");
     submit.disabled = true;
     try {
       var response = await fetch("/api/ask", {
@@ -281,11 +491,162 @@
       var result = await response.json();
       if (!response.ok) throw new Error(result.error || "The agent request failed.");
       if (!result.answer) throw new Error("The agent returned no answer.");
-      answerTargets.forEach(function (target) { showAnswer(target, result.answer, false); });
+
+      if (isAssistant) {
+        loading.remove();
+        var answerBody = appendAssistantMessage(messages, result);
+        input.value = "";
+        var backendUnavailable = result.status === "llm_error" || result.status === "missing_api_key";
+        if (fromVoice && backendUnavailable) {
+          setVoiceState("ERROR", "AI narrative unavailable; reading the verified local response.");
+          speakAnswer(getSpokenAnswer(answerBody));
+        } else if (fromVoice) {
+          speakAnswer(getSpokenAnswer(answerBody));
+        } else {
+          setVoiceState("IDLE");
+        }
+      } else {
+        renderAnswer(target, result);
+      }
+      voiceTranscriptPending = false;
+      setAssistantStatus(!backendUnavailable);
     } catch (error) {
-      answerTargets.forEach(function (target) { showAnswer(target, "Unable to get an answer: " + error.message, true); });
+      setAssistantStatus(false);
+      if (isAssistant) {
+        loading.remove();
+        var errorRow = document.createElement("div");
+        errorRow.className = "answer-box assistant-answer error-message";
+        errorRow.textContent = "Unable to get an answer: " + error.message;
+        messages.appendChild(errorRow);
+        messages.scrollTop = messages.scrollHeight;
+      } else {
+        target.textContent = "Unable to get an answer: " + error.message;
+        target.classList.add("error-message");
+      }
+      if (fromVoice) setVoiceState("ERROR", "The PlaceTrends AI backend is unavailable. Please try again.");
+      voiceTranscriptPending = false;
     } finally {
       submit.disabled = false;
+    }
+  }
+
+  function startVoiceRecognition() {
+    if (!SpeechRecognition) {
+      setVoiceState("ERROR", "Speech recognition is unsupported. Text chat works; Chrome or Edge is recommended.");
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setVoiceState("ERROR", "Microphone access requires a secure browser context. Text chat is still available.");
+      return;
+    }
+    if (recognitionActive || recognition) return;
+
+    var token = ++recognitionToken;
+    finalTranscript = "";
+    voiceTranscriptPending = false;
+    setVoiceState("IDLE", "Requesting microphone permission…");
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      stream.getTracks().forEach(function (track) { track.stop(); });
+      if (token !== recognitionToken) return;
+
+      var active = createRecognitionInstance("en-IN", token);
+      startRecognitionInstance(active, token);
+    }).catch(function (error) {
+      if (token !== recognitionToken) return;
+      var message = error.name === "NotFoundError" || error.name === "DevicesNotFoundError"
+        ? "No microphone was detected. Connect a microphone and try again."
+        : error.name === "NotAllowedError" || error.name === "PermissionDeniedError" || error.name === "SecurityError"
+          ? "Microphone permission denied. Allow microphone access in browser settings."
+          : "Microphone could not be started. Check browser permissions and try again.";
+      setVoiceState("ERROR", message);
+    });
+  }
+
+  function createRecognitionInstance(language, token) {
+    var active = new SpeechRecognition();
+    recognition = active;
+    active.lang = language;
+    active.interimResults = true;
+    active.maxAlternatives = 1;
+    active.onstart = function () {
+      recognitionActive = true;
+      setVoiceState("LISTENING");
+    };
+    active.onresult = function (event) {
+      var finalText = "";
+      for (var index = 0; index < event.results.length; index += 1) {
+        if (event.results[index].isFinal) finalText += event.results[index][0].transcript;
+      }
+      finalTranscript = finalText.trim();
+      if (finalTranscript) {
+        document.getElementById("assistant-input").value = finalTranscript;
+        voiceTranscriptPending = true;
+      }
+    };
+    active.onerror = function (event) {
+      if (event.error === "aborted" && !recognitionActive) return;
+      var messagesByError = {
+        "not-allowed": "Microphone permission denied. Allow microphone access in browser settings.",
+        "service-not-allowed": "Speech recognition is blocked by browser permissions.",
+        "audio-capture": "No microphone was detected. Connect a microphone and try again.",
+        "network": "Speech recognition needs a network connection. Check your connection and retry.",
+        "no-speech": "No speech was detected. Try again and speak clearly.",
+        "language-not-supported": "Speech recognition does not support this language.",
+        "language-unavailable": "English (India) is unavailable. Retrying with English (US)…"
+      };
+      if ((event.error === "language-unavailable" || event.error === "language-not-supported") && active.lang === "en-IN") {
+        active.onend = null;
+        recognitionActive = false;
+        startRecognitionInstance(createRecognitionInstance("en-US", token), token);
+        return;
+      }
+      recognitionActive = false;
+      setVoiceState("ERROR", messagesByError[event.error] || "Speech recognition failed: " + event.error + ".");
+    };
+    active.onend = function () {
+      recognitionActive = false;
+      if (recognition === active) recognition = null;
+      if (token !== recognitionToken) return;
+      if (finalTranscript) {
+        voiceTranscriptPending = true;
+        setVoiceState("IDLE", "Transcript ready — review it, then send");
+      } else if (cardHasState("LISTENING")) {
+        setVoiceState("ERROR", "No complete speech transcript was captured. Please try again.");
+      }
+    };
+    return active;
+  }
+
+  function startRecognitionInstance(active, token) {
+    if (token !== recognitionToken) return;
+    try {
+      active.start();
+    } catch (error) {
+      recognition = null;
+      recognitionActive = false;
+      setVoiceState("ERROR", "Speech recognition could not start. Try again.");
+    }
+  }
+
+  function cardHasState(expected) {
+    return document.getElementById("voice-card").dataset.voiceState === expected;
+  }
+
+  function stopVoiceRecognition() {
+    recognitionToken += 1;
+    var active = recognition;
+    recognition = null;
+    recognitionActive = false;
+    voiceTranscriptPending = Boolean(finalTranscript);
+    if (active) {
+      try { active.stop(); } catch (error) {
+        try { active.abort(); } catch (abortError) { /* The recognition session may already have ended. */ }
+      }
+    }
+    if (finalTranscript) {
+      setVoiceState("IDLE", "Transcript ready — review it, then send");
+    } else {
+      setVoiceState("IDLE", "Listening stopped");
     }
   }
 
@@ -344,9 +705,28 @@
     document.getElementById("company-search").addEventListener("input", function (event) {
       renderCompanyTable(event.target.value.trim());
     });
-    document.getElementById("voice-button").addEventListener("click", function () {
-      showStatus("Voice input is not configured. Type your question in the assistant field.");
-      window.setTimeout(function () { showStatus(""); }, 4500);
+    document.getElementById("voice-button").addEventListener("click", startVoiceRecognition);
+    document.getElementById("voice-stop").addEventListener("click", stopVoiceRecognition);
+    document.getElementById("new-chat-button").addEventListener("click", function () {
+      if (recognition) stopVoiceRecognition();
+      else recognitionToken += 1;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      document.getElementById("assistant-messages").innerHTML =
+        '<div class="message-bubble">Hello! I’m your PlaceTrends AI Agent. Ask me about placements, companies, departments, or available data.</div>';
+      document.getElementById("assistant-input").value = "";
+      voiceTranscriptPending = false;
+      setVoiceState("IDLE");
+    });
+    document.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-speech-action]");
+      if (!button) return;
+      if (button.dataset.speechAction === "play") speakAnswer(getSpokenAnswer(button.closest(".assistant-answer, .answer-box").querySelector(".chat-answer-body")));
+      if (button.dataset.speechAction === "pause" && "speechSynthesis" in window) window.speechSynthesis.pause();
+      if (button.dataset.speechAction === "resume" && "speechSynthesis" in window) window.speechSynthesis.resume();
+      if (button.dataset.speechAction === "stop" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        setVoiceState("IDLE", "Speech stopped");
+      }
     });
   }
 
@@ -363,8 +743,10 @@
       }
       state.data = payload;
       renderDashboard();
+      setAssistantStatus(true);
       showStatus("");
     } catch (error) {
+      setAssistantStatus(false);
       showStatus("Dashboard data could not be loaded: " + error.message);
       document.querySelectorAll(".loading-note").forEach(function (item) {
         item.textContent = "Data unavailable. Check the Python server and processed dataset.";

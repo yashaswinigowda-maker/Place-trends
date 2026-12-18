@@ -2,6 +2,8 @@
 
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pandas as pd
 
@@ -12,6 +14,8 @@ from src.analytics import (
     compute_salary_kpis,
     year_salary_trends,
 )
+from src.generate import deterministic_fallback_answer, generate_insights, requires_deterministic_table
+from src.retrieve import compute_pandas_stats
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 CSV_PATH = BASE_DIR / "data" / "processed" / "processed_placements.csv"
@@ -69,13 +73,83 @@ class SalaryAIRouteTests(unittest.TestCase):
             "What is the lowest salary?",
             "What is the highest synthetic salary?",
             "Is verified salary information available?",
+            "Is salary data available in the placement dataset?",
             "Compare salary across academic years.",
         ]
         for q in questions:
             res = route_query(q)
             self.assertEqual(res["intent"], "salary", f"Expected salary intent for: {q}")
             self.assertEqual(res["status"], "ok", f"Expected ok status for: {q}")
-            self.assertIn("synthetic demonstration salary data", res["answer"].lower())
+            if "available" in q.lower():
+                self.assertIn("not available", res["answer"].lower())
+                self.assertIn("0 verified salary entries", res["answer"].lower())
+                self.assertIn("source:", res["answer"].lower())
+                self.assertEqual(len(res["answer"].splitlines()), 3)
+                self.assertNotIn("average", res["answer"].lower())
+            else:
+                self.assertIn("synthetic demonstration salary data", res["answer"].lower())
+
+
+class DeterministicFallbackTests(unittest.TestCase):
+    def test_company_and_department_comparisons_use_verified_statistics(self):
+        retrieved = {
+            "stats": {
+                "top_10_recruiters": {"Northstar": 12, "Contoso": 9},
+                "by_branch": {"CSE": 15, "ECE": 11},
+            }
+        }
+
+        top_company = deterministic_fallback_answer("Which company has the most placement records?", retrieved)
+        self.assertIn("Northstar has the most recorded placement entries.", top_company)
+        self.assertIn("12 records", top_company)
+        self.assertEqual(len(top_company.splitlines()), 3)
+
+        comparison = deterministic_fallback_answer("Compare department placement records.", retrieved)
+        self.assertTrue(requires_deterministic_table("Compare department placement records."))
+        self.assertIn("| Department | Placement Records |", comparison)
+        self.assertIn("| CSE | 15 |", comparison)
+        self.assertIn("| ECE | 11 |", comparison)
+        self.assertIn("Source:", comparison)
+
+    def test_year_fallback_includes_in_progress_disclosure(self):
+        answer = deterministic_fallback_answer(
+            "Show placement trends by year.",
+            {"stats": {"by_year": {"2024–25": 379, "2025–26": 605}}},
+        )
+        self.assertIn("| 2024–25 | 379 |", answer)
+        self.assertIn("| 2025–26 | 605 |", answer)
+        self.assertIn("AY 2025–26 is in progress.", answer)
+        self.assertTrue(answer.rstrip().endswith("Source: verified PlaceTrends placement records."))
+        self.assertTrue(requires_deterministic_table("Placement trends by year?"))
+        self.assertTrue(requires_deterministic_table("Show the top five recruiting companies."))
+
+    def test_comparison_format_is_grounded_even_if_llm_returns_a_list(self):
+        placements = pd.read_csv(CSV_PATH)
+        filters = {"academic_year": None, "branch": None, "company_name": None}
+        retrieved = {
+            "matched": True,
+            "filters": filters,
+            "stats": compute_pandas_stats(placements, filters),
+            "results": [],
+        }
+        response = SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="1. ungrounded row\n2. another row"))]
+        )
+        fake_groq = SimpleNamespace(
+            chat=SimpleNamespace(
+                completions=SimpleNamespace(create=lambda **kwargs: response)
+            )
+        )
+        with patch.dict("os.environ", {"GROQ_API_KEY": "unit-test-key"}), patch(
+            "src.generate.get_dataframe", return_value=placements
+        ), patch("src.generate.retrieve", return_value=retrieved), patch(
+            "src.generate.Groq", return_value=fake_groq
+        ):
+            result = generate_insights("Compare department placement records.")
+
+        self.assertIn("| Department | Placement Records |", result["answer"])
+        self.assertNotIn("ungrounded row", result["answer"])
+        self.assertIn("Source:", result["answer"])
 
 
 if __name__ == "__main__":
