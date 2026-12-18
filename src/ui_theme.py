@@ -480,29 +480,29 @@ div[data-testid="stDataFrame"] {{
         font-size: 22px !important;
     }}
 }}
-/* Futuristic Midnight Navy & Violet/Cyan Glassmorphism Theme */
+/* PlaceTrends AI Futuristic Command Center Theme */
 [data-testid="stSidebar"] {{ display: none !important; }}
 [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main, .stApp {{
-  background: {"radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.28), transparent 38%), radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.20), transparent 35%), linear-gradient(135deg, #070B1E 0%, #0E1333 50%, #15123B 100%)" if dark_mode else "#F1F5F9"} !important;
-  color: {"#F8FAFC" if dark_mode else "#0F172A"} !important;
+  background: {"radial-gradient(circle at 15% 15%, rgba(139, 92, 255, 0.25), transparent 38%), radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.18), transparent 35%), linear-gradient(135deg, #050817 0%, #090F25 50%, #101831 100%)" if dark_mode else "#F1F5F9"} !important;
+  color: {"#F5F7FF" if dark_mode else "#0F172A"} !important;
 }}
 .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp span, .stApp label, .stApp li {{
-  color: {"#F8FAFC" if dark_mode else "#0F172A"};
+  color: {"#F5F7FF" if dark_mode else "#0F172A"};
 }}
 .pt-page-head, .pt-kpi, .pt-insight, [data-testid="stMetric"], div[data-testid="stVerticalBlockBorderWrapper"] {{
-  background: {"rgba(17, 22, 56, 0.78)" if dark_mode else "#FFFFFF"} !important;
+  background: {"rgba(18, 28, 55, 0.78)" if dark_mode else "#FFFFFF"} !important;
   backdrop-filter: blur(14px);
-  border: 1px solid {"rgba(139, 92, 246, 0.38)" if dark_mode else "#E2E8F0"} !important;
+  border: 1px solid {"rgba(0, 229, 255, 0.28)" if dark_mode else "#E2E8F0"} !important;
   border-radius: 16px !important;
   box-shadow: {"0 10px 32px rgba(4, 6, 20, 0.55)" if dark_mode else "0 4px 16px rgba(15, 23, 42, 0.06)"} !important;
 }}
 .pt-kpi:hover, .pt-insight:hover {{
-  border-color: {"#38BDF8" if dark_mode else "#2563EB"} !important;
+  border-color: {"#00E5FF" if dark_mode else "#2563EB"} !important;
   transform: translateY(-2px);
   transition: all 0.2s ease;
 }}
-.pt-kpi-label, .pt-kpi-sub, .stCaption, small {{ color: {"#CBD5E1" if dark_mode else "#475569"} !important; }}
-.pt-kpi-val {{ color: {"#FFFFFF" if dark_mode else "#0F172A"} !important; }}
+.pt-kpi-label, .pt-kpi-sub, .stCaption, small {{ color: {"#A8B4D0" if dark_mode else "#475569"} !important; }}
+.pt-kpi-val {{ color: {"#F5F7FF" if dark_mode else "#0F172A"} !important; }}
 .stButton > button[kind="primary"] {{
   background: linear-gradient(135deg, #8B5CF6, #EC4899) !important;
   color: #FFFFFF !important;

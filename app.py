@@ -1005,10 +1005,33 @@ def main() -> None:
                 }
             ]
 
+        import base64
+        robot_b64 = ""
+        robot_path = BASE_DIR / "assets" / "robot_mascot.png"
+        if robot_path.exists():
+            robot_b64 = base64.b64encode(robot_path.read_bytes()).decode("ascii")
+        robot_img = (
+            f'<img src="data:image/png;base64,{robot_b64}" alt="PlaceTrends AI Robot" '
+            f'style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #00D9FF;'
+            f'box-shadow:0 0 18px rgba(139,92,246,0.55);animation:ptFloat 3s ease-in-out infinite;" />'
+            if robot_b64
+            else '<span style="font-size:28px;">🤖</span>'
+        )
+        avatar_img = (
+            f'<img src="data:image/png;base64,{robot_b64}" alt="AI" '
+            f'style="width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid #38BDF8;flex-shrink:0;" />'
+            if robot_b64
+            else '<span style="background:#1E293B;border:1px solid #38BDF8;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;">✦</span>'
+        )
+
         st.markdown(
-            '<div style="background:linear-gradient(165deg,#0B1238 0%,#121B4D 100%);border:1px solid rgba(135,60,255,0.45);border-radius:16px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">'
-            '<div style="display:flex;align-items:center;gap:8px;"><span style="color:#B13DFF;font-size:16px;">✦</span><span style="font-weight:700;font-size:14px;color:#FFFFFF;">PlaceTrends AI</span></div>'
-            '<span style="color:#34D399;font-size:11px;font-weight:600;">● Online</span>'
+            '<style>@keyframes ptFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}</style>'
+            '<div style="background:linear-gradient(165deg,#0B1238 0%,#121B4D 100%);border:1px solid rgba(135,60,255,0.45);border-radius:16px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">'
+            '<div style="display:flex;align-items:center;gap:10px;">'
+            f'{robot_img}'
+            '<div><div style="font-weight:700;font-size:14px;color:#FFFFFF;">✦ PlaceTrends AI</div>'
+            '<div style="color:#34D399;font-size:11px;font-weight:600;">● Online</div></div>'
+            '</div>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -1038,7 +1061,7 @@ def main() -> None:
                 else:
                     st.markdown(
                         f'<div style="display:flex;align-items:flex-start;gap:6px;margin:6px 0;">'
-                        f'<span style="background:#1E293B;border:1px solid #38BDF8;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;">✦</span>'
+                        f'{avatar_img}'
                         f'<div style="background:rgba(30,41,59,0.85);border:1px solid rgba(139,92,246,0.3);color:#F8FAFC;padding:8px 12px;border-radius:14px 14px 14px 2px;max-width:88%;font-size:12.5px;">{msg["content"]}</div>'
                         f'</div>',
                         unsafe_allow_html=True,
@@ -1080,15 +1103,22 @@ def main() -> None:
 
     with main_col:
         if nav == "Home":
+            hero_robot = (
+                f'<img src="data:image/png;base64,{robot_b64}" alt="PlaceTrends AI" '
+                f'style="width:118px;height:118px;border-radius:50%;object-fit:cover;border:2px solid #00E5FF;'
+                f'box-shadow:0 0 28px rgba(0,229,255,0.45),0 0 48px rgba(139,92,255,0.35);animation:ptFloat 3s ease-in-out infinite;" />'
+                if robot_b64
+                else ""
+            )
             st.markdown(
-                '<div style="background:linear-gradient(120deg,#102B80 0%,#873CFF 55%,#0A1440 100%);border:1px solid rgba(0,217,255,0.45);color:#FFFFFF;padding:24px 28px;border-radius:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;">'
+                '<div style="background:linear-gradient(120deg,#090F25 0%,#101831 55%,#1D1445 100%);border:1px solid rgba(0,229,255,0.4);color:#F5F7FF;padding:24px 28px;border-radius:18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;">'
                 '<div>'
-                '<div style="font-size:13px;color:#00D9FF;font-weight:600;margin-bottom:4px;">Welcome to</div>'
-                '<h1 style="color:#FFFFFF;font-size:32px;font-weight:800;margin:0 0 6px 0;">PlaceTrends</h1>'
-                '<p style="color:#C6D3F5;font-size:14px;margin:0 0 8px 0;">Your AI-Powered Placement Insights Dashboard for MIT Mysore</p>'
-                '<div style="font-size:12px;font-style:italic;color:#00D9FF;">Analyze. Plan. Get Placed.</div>'
+                '<div style="font-size:11px;letter-spacing:0.1em;color:#00E5FF;font-weight:700;margin-bottom:6px;">NEXT-GENERATION PLACEMENT INTELLIGENCE</div>'
+                '<h1 style="color:#F5F7FF;font-size:34px;font-weight:800;margin:0 0 6px 0;">PlaceTrends AI</h1>'
+                '<p style="color:#A8B4D0;font-size:14px;margin:0 0 8px 0;">Transform placement data into intelligent career insights.</p>'
+                '<div style="font-size:12px;color:#00E6A0;font-weight:600;">Explore. Analyse. Achieve.</div>'
                 '</div>'
-                '<div style="font-size:48px;">🎓🤖</div>'
+                f'<div>{hero_robot}</div>'
                 '</div>',
                 unsafe_allow_html=True,
             )
